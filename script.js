@@ -15,7 +15,7 @@ try {
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     database = firebase.database();
     console.log("✅ Firebase ready");
-} catch(e) { console.warn(e); }
+} catch (e) { console.warn(e); }
 
 // -------------------- AUTHENTICATION SYSTEM --------------------
 const USERS_REF = () => database.ref('portalUsers');
@@ -65,7 +65,7 @@ async function recordLoginHistory(username, success, errorMessage = null) {
             userAgent: navigator.userAgent.substring(0, 200),
             sessionId: Math.random().toString(36).substring(2, 15)
         });
-    } catch(e) { console.warn(e); }
+    } catch (e) { console.warn(e); }
 }
 
 async function hasSuccessfulLoginHistory(username) {
@@ -78,7 +78,7 @@ async function hasSuccessfulLoginHistory(username) {
             if (child.val().success === true) hasSuccess = true;
         });
         return hasSuccess;
-    } catch(e) { return false; }
+    } catch (e) { return false; }
 }
 
 async function verifyCredentials(username, password) {
@@ -105,7 +105,8 @@ function performLogout() {
     selectedClassName = "";
     if (globalSearchInput) globalSearchInput.value = "";
     if (classFilterSelect) classFilterSelect.value = "";
-    tableBodyElem.innerHTML = `<tr><td colspan="13" class="empty-placeholder">🔐 Session ended. Please log in again.</td></tr>`;
+    tableBodyElem.innerHTML =
+        `<tr><td colspan="15" class="empty-placeholder">🔐 Session ended. Please log in again.</td></tr>`;
     tableHeaderElem.innerHTML = '';
     totalRowsSpan.innerText = '—';
     filteredCountSpan.innerText = '—';
@@ -160,12 +161,12 @@ if (logoutBtn) logoutBtn.addEventListener('click', performLogout);
 seedAuthorizedUsers().catch(console.warn);
 
 // -------------------- PRODUCT CORE LOGIC --------------------
-// Added "SKU" as a new column, placed after UPC and before STOCK CODE for clarity
 const TARGET_COLUMNS = [
     "1001", "1002", "1006", "1007", "1008", "1010", "1011",
-    "UPC", "SKU", "STOCK CODE", "ITEM DESCRIPTION", "CLASS NAME", "RETAIL PRICE", "UNIT COST"
+    "UPC", "SKU", "STOCK CODE", "ITEM DESCRIPTION", "CLASS NAME",
+    "RETAIL PRICE", "UNIT COST", "COST RECOVERY"
 ];
-const BRANCH_CODES = ["1001","1002","1006","1007","1008","1010","1011"];
+const BRANCH_CODES = ["1001", "1002", "1006", "1007", "1008", "1010", "1011"];
 
 let fullDataset = [];
 let coreFilteredData = [];
@@ -191,24 +192,27 @@ const pageInfoSpan = document.getElementById('pageInfoSpan');
 const classFilterSelect = document.getElementById('classFilterSelect');
 const clearClassFilterBtn = document.getElementById('clearClassFilter');
 
-function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
-function formatTimestamp(ts) { if (!ts) return '—'; try { return new Date(ts).toLocaleString(); } catch(e) { return String(ts); } }
+function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'); }
+
+function formatTimestamp(ts) { if (!ts) return '—'; try { return new Date(ts).toLocaleString(); } catch (e) { return String(ts); } }
+
 function isHintMatch(val, term) {
     if (!term) return true;
     const cellStr = String(val).toLowerCase().trim();
     const t = term.toLowerCase().trim();
     if (cellStr.includes(t)) return true;
-    if (t.endsWith('s') && t.length>3 && cellStr.includes(t.slice(0,-1))) return true;
-    if (!t.endsWith('s') && t.length>2 && cellStr.includes(t+'s')) return true;
+    if (t.endsWith('s') && t.length > 3 && cellStr.includes(t.slice(0, -1))) return true;
+    if (!t.endsWith('s') && t.length > 2 && cellStr.includes(t + 's')) return true;
     return false;
 }
+
 function highlightText(cellText, term) {
     if (!term || !cellText) return escapeHtml(String(cellText));
     const str = String(cellText);
     const lowerStr = str.toLowerCase();
     const lowerTerm = term.toLowerCase();
     let idx = lowerStr.indexOf(lowerTerm);
-    if (idx === -1 && lowerTerm.endsWith('s') && lowerTerm.length>3) idx = lowerStr.indexOf(lowerTerm.slice(0,-1));
+    if (idx === -1 && lowerTerm.endsWith('s') && lowerTerm.length > 3) idx = lowerStr.indexOf(lowerTerm.slice(0, -1));
     if (idx !== -1) {
         return `${escapeHtml(str.substring(0, idx))}<span class="highlight-match">${escapeHtml(str.substring(idx, idx+lowerTerm.length))}</span>${escapeHtml(str.substring(idx+lowerTerm.length))}`;
     }
@@ -222,8 +226,9 @@ function populateAllClassFilters() {
         const cn = row["CLASS NAME"] ? String(row["CLASS NAME"]).trim() : "";
         if (cn) classSet.add(cn);
     }
-    const sorted = Array.from(classSet).sort((a,b) => a.localeCompare(b));
-    const options = '<option value="">All Categories</option>' + sorted.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    const sorted = Array.from(classSet).sort((a, b) => a.localeCompare(b));
+    const options = '<option value="">All Categories</option>' + sorted.map(c =>
+        `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     if (classFilterSelect) classFilterSelect.innerHTML = options;
     if (modalClassFilter) modalClassFilter.innerHTML = options;
     if (selectedClassName && classSet.has(selectedClassName)) {
@@ -267,7 +272,7 @@ function applyGlobalSearchAndSort() {
     }
     if (sortConfig.columnKey && currentHeadersMapped.includes(sortConfig.columnKey)) {
         const col = sortConfig.columnKey, dir = sortConfig.direction;
-        filtered.sort((a,b) => {
+        filtered.sort((a, b) => {
             let av = a[col] !== undefined ? String(a[col]) : "";
             let bv = b[col] !== undefined ? String(b[col]) : "";
             let na = parseFloat(av), nb = parseFloat(bv);
@@ -284,16 +289,26 @@ function applyGlobalSearchAndSort() {
     updatePaginationUI();
 }
 
-function renderTablePage() { 
+// ----- helper to format COST RECOVERY as percentage with color -----
+function formatCostRecovery(rawValue) {
+    const num = parseFloat(rawValue);
+    if (isNaN(num)) return escapeHtml(String(rawValue));
+    const percentage = num * 100;
+    const formatted = percentage.toFixed(2) + '%';
+    const color = num >= 1 ? '#2e7d32' : '#c62828'; // green if >= 1, red if < 1
+    return `<span style="color:${color}; font-weight:600;">${formatted}</span>`;
+}
+
+function renderTablePage() {
     if (!coreFilteredData.length) {
-        const colCount = currentHeadersMapped.length || 13;
+        const colCount = currentHeadersMapped.length || 15;
         tableBodyElem.innerHTML = `<tr><td colspan="${colCount}" class="empty-placeholder">📭 No products match filters.</td></tr>`;
         tableHeaderElem.innerHTML = '';
         paginationDiv.style.display = 'none';
         return;
     }
-    const start = (currentPage-1)*ROWS_PER_PAGE;
-    const end = Math.min(start+ROWS_PER_PAGE, coreFilteredData.length);
+    const start = (currentPage - 1) * ROWS_PER_PAGE;
+    const end = Math.min(start + ROWS_PER_PAGE, coreFilteredData.length);
     const pageRows = coreFilteredData.slice(start, end);
     let theadHtml = '<tr>';
     for (let col of currentHeadersMapped) {
@@ -306,20 +321,30 @@ function renderTablePage() {
         th.removeEventListener('click', handleSortClick);
         th.addEventListener('click', handleSortClick);
     });
+
     function handleSortClick(e) {
         const col = e.currentTarget.getAttribute('data-sort-col');
         if (sortConfig.columnKey === col) sortConfig.direction = sortConfig.direction === 'asc' ? 'desc' : 'asc';
         else { sortConfig.columnKey = col; sortConfig.direction = 'asc'; }
         applyGlobalSearchAndSort();
     }
+
     let tbodyHtml = '';
     for (let row of pageRows) {
         tbodyHtml += '<tr>';
         for (let col of currentHeadersMapped) {
             let raw = row[col] !== undefined ? String(row[col]) : "";
-            let display = raw.length > 120 ? raw.substring(0,117)+'...' : raw;
-            if (globalSearchText.trim()) display = highlightText(raw, globalSearchText);
-            else display = escapeHtml(display);
+            let display;
+            if (col === "COST RECOVERY") {
+                display = formatCostRecovery(raw);
+            } else {
+                let trimmed = raw.length > 120 ? raw.substring(0, 117) + '...' : raw;
+                if (globalSearchText.trim()) {
+                    display = highlightText(trimmed, globalSearchText);
+                } else {
+                    display = escapeHtml(trimmed);
+                }
+            }
             tbodyHtml += `<td title="${escapeHtml(raw)}">${display}</td>`;
         }
         tbodyHtml += '</tr>';
@@ -327,17 +352,20 @@ function renderTablePage() {
     tableBodyElem.innerHTML = tbodyHtml;
     paginationDiv.style.display = coreFilteredData.length > ROWS_PER_PAGE ? 'flex' : 'none';
 }
-function updatePaginationUI() { 
+
+function updatePaginationUI() {
     if (!coreFilteredData.length) { paginationDiv.style.display = 'none'; return; }
     const totalPages = Math.ceil(coreFilteredData.length / ROWS_PER_PAGE);
     pageInfoSpan.innerText = `Page ${currentPage} of ${totalPages}`;
     prevBtn.disabled = (currentPage === 1);
     nextBtn.disabled = (currentPage === totalPages);
 }
-async function loadLatestProductData() { 
+
+async function loadLatestProductData() {
     if (!database) return;
     try {
-        tableBodyElem.innerHTML = `<tr><td colspan="13" class="empty-placeholder"><span>🔄 Syncing dataset... <span class="loading-spinner-local"></span></span></td></tr>`;
+        tableBodyElem.innerHTML =
+            `<tr><td colspan="15" class="empty-placeholder"><span>🔄 Syncing dataset... <span class="loading-spinner-local"></span></span></td></tr>`;
         const snapshot = await database.ref('csvUploads').once('value');
         if (!snapshot.exists()) throw new Error("No product data");
         let latestUpload = null;
@@ -358,8 +386,11 @@ async function loadLatestProductData() {
         fullDataset = allRows;
         lastMetadata = latestUpload.metadata;
         const availableHeaders = Object.keys(fullDataset[0]);
-        const matchedColumns = TARGET_COLUMNS.map(target => availableHeaders.find(h => h === target) || availableHeaders.find(h => h.toLowerCase() === target.toLowerCase()) || target);
-        currentHeadersMapped = matchedColumns.filter(col => col.toLowerCase() !== "unit cost");
+        const matchedColumns = TARGET_COLUMNS.map(target =>
+            availableHeaders.find(h => h === target) ||
+            availableHeaders.find(h => h.toLowerCase() === target.toLowerCase()) || target
+        );
+        currentHeadersMapped = matchedColumns;
         totalRowsSpan.innerText = fullDataset.length.toLocaleString();
         lastSyncSpan.innerText = lastMetadata?.timestamp ? formatTimestamp(lastMetadata.timestamp) : new Date().toLocaleString();
         globalSearchText = "";
@@ -370,14 +401,15 @@ async function loadLatestProductData() {
         populateAllClassFilters();
         populateBranchFilter();
         applyGlobalSearchAndSort();
-    } catch(err) {
-        tableBodyElem.innerHTML = `<tr><td colspan="13" class="empty-placeholder">⚠️ ${escapeHtml(err.message)}</td></tr>`;
+    } catch (err) {
+        tableBodyElem.innerHTML = `<tr><td colspan="15" class="empty-placeholder">⚠️ ${escapeHtml(err.message)}</td></tr>`;
     }
 }
+
 if (globalSearchInput) globalSearchInput.addEventListener('input', () => { globalSearchText = globalSearchInput.value; applyGlobalSearchAndSort(); });
 if (clearSearchBtn) clearSearchBtn.addEventListener('click', () => { globalSearchInput.value = ""; globalSearchText = ""; applyGlobalSearchAndSort(); });
 if (classFilterSelect) classFilterSelect.addEventListener('change', (e) => { selectedClassName = e.target.value; applyGlobalSearchAndSort(); if (modalClassFilter) modalClassFilter.value = selectedClassName; });
-if (clearClassFilterBtn) clearClassFilterBtn.addEventListener('click', () => { if(classFilterSelect) classFilterSelect.value = ""; selectedClassName = ""; applyGlobalSearchAndSort(); if(modalClassFilter) modalClassFilter.value = ""; });
+if (clearClassFilterBtn) clearClassFilterBtn.addEventListener('click', () => { if (classFilterSelect) classFilterSelect.value = ""; selectedClassName = ""; applyGlobalSearchAndSort(); if (modalClassFilter) modalClassFilter.value = ""; });
 if (prevBtn) prevBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTablePage(); updatePaginationUI(); document.querySelector('.table-wrapper').scrollTop = 0; } });
 if (nextBtn) nextBtn.addEventListener('click', () => { const total = Math.ceil(coreFilteredData.length / ROWS_PER_PAGE); if (currentPage < total) { currentPage++; renderTablePage(); updatePaginationUI(); document.querySelector('.table-wrapper').scrollTop = 0; } });
 
@@ -417,7 +449,8 @@ function runFullscreenAnalysis() {
 
     if (focusedBranch && focusedBranch !== "") {
         if (!existingBranches.includes(focusedBranch)) {
-            modalResultsContainer.innerHTML = `<div class="empty-monitor-modal">⚠️ Branch ${escapeHtml(focusedBranch)} not available in current dataset.</div>`;
+            modalResultsContainer.innerHTML =
+                `<div class="empty-monitor-modal">⚠️ Branch ${escapeHtml(focusedBranch)} not available in current dataset.</div>`;
             return;
         }
         for (let row of filteredProducts) {
@@ -485,7 +518,7 @@ function runFullscreenAnalysis() {
             }
             if (lowBranches.length && healthyBranches.length) {
                 for (let low of lowBranches) {
-                    let best = healthyBranches.reduce((a,b) => b.stock > a.stock ? b : a, healthyBranches[0]);
+                    let best = healthyBranches.reduce((a, b) => b.stock > a.stock ? b : a, healthyBranches[0]);
                     let urgency = low.stock === 0 ? "🚨 OUT" : (low.stock <= 2 ? "⚠️ CRITICAL" : "Low");
                     alerts.push({
                         product: productLabel,
@@ -502,33 +535,41 @@ function runFullscreenAnalysis() {
     }
 
     if (alerts.length === 0) {
-        let msg = focusedBranch ? (onlyReplenishable ? `✅ Branch ${focusedBranch} has no replenishable low‑stock items (≤${threshold}) with available stock elsewhere.` : `✅ Branch ${focusedBranch} has no products with stock ≤ ${threshold}.`) : `✨ Great news! No cross-branch stock alerts for the selected filters. All branches have sufficient stock.`;
+        let msg = focusedBranch ? (onlyReplenishable ?
+            `✅ Branch ${focusedBranch} has no replenishable low‑stock items (≤${threshold}) with available stock elsewhere.` :
+            `✅ Branch ${focusedBranch} has no products with stock ≤ ${threshold}.`) :
+            `✨ Great news! No cross-branch stock alerts for the selected filters. All branches have sufficient stock.`;
         modalResultsContainer.innerHTML = `<div class="empty-monitor-modal">${msg}</div>`;
-        let summaryText = focusedBranch ? `🧠 AI: Branch ${focusedBranch} | threshold ≤ ${threshold} | No low-stock items` : `✅ AI: Balanced | ${selectedClass ? `Class: ${escapeHtml(selectedClass)}` : 'All categories'} | threshold ≤ ${threshold}`;
+        let summaryText = focusedBranch ?
+            `🧠 AI: Branch ${focusedBranch} | threshold ≤ ${threshold} | No low-stock items` :
+            `✅ AI: Balanced | ${selectedClass ? `Class: ${escapeHtml(selectedClass)}` : 'All categories'} | threshold ≤ ${threshold}`;
         if (onlyReplenishable && focusedBranch) summaryText += ` (only replenishable)`;
         modalSummary.innerHTML = summaryText;
         return;
     }
 
-    let summaryText = focusedBranch ? 
+    let summaryText = focusedBranch ?
         `🧠 AI: Branch ${focusedBranch} — ${alerts.length} low‑stock items (≤${threshold})` :
         `🧠 AI: ${alerts.length} cross‑branch replenishment opportunities | ${selectedClass ? `Class: ${escapeHtml(selectedClass)}` : 'All products'} | threshold ≤ ${threshold}`;
     if (onlyReplenishable && focusedBranch) summaryText += ` (only replenishable)`;
     modalSummary.innerHTML = summaryText;
 
-    let html = `<table class="analysis-full-table"><thead><tr><th>Product (UPC / SKU / Stock Code / Description)</th><th>Low Branch</th><th>Low Stock</th><th>Source Branch</th><th>Source Stock</th><th>🤖 AI Suggestion</th></tr></thead><tbody>`;
+    let html =
+        `<table class="analysis-full-table"><thead><tr><th>Product (UPC / SKU / Stock Code / Description)</th><th>Low Branch</th><th>Low Stock</th><th>Source Branch</th><th>Source Stock</th><th>🤖 AI Suggestion</th></tr></thead><tbody>`;
     for (let a of alerts.slice(0, 200)) {
         html += `<tr>
-                <td title="${escapeHtml(a.product)}">${escapeHtml(a.product.substring(0,70))}</td>
-                <td><span class="badge-low-modal">${escapeHtml(a.lowBranch)}</span></td>
-                <td><strong style="color:#c0392b;">${a.lowStock}</strong></td>
-                <td><span class="badge-source-modal">${escapeHtml(a.sourceBranch)}</span></td>
-                <td>${a.sourceStock}</td>
-                <td style="background:#fef7e0;">${escapeHtml(a.suggestion)}</td>
-              </tr>`;
+                    <td title="${escapeHtml(a.product)}">${escapeHtml(a.product.substring(0,70))}</td>
+                    <td><span class="badge-low-modal">${escapeHtml(a.lowBranch)}</span></td>
+                    <td><strong style="color:#c0392b;">${a.lowStock}</strong></td>
+                    <td><span class="badge-source-modal">${escapeHtml(a.sourceBranch)}</span></td>
+                    <td>${a.sourceStock}</td>
+                    <td style="background:#fef7e0;">${escapeHtml(a.suggestion)}</td>
+                  </tr>`;
     }
-    if (alerts.length > 200) html += `<tr><td colspan="6">... and ${alerts.length-200} more alerts. Adjust threshold or filters to refine.</td></tr>`;
-    html += `</tbody></table><div style="font-size:12px; margin-top:16px; background:#f1f5f9; padding:12px; border-radius:24px;">💡 AI logic: For a focused branch, items with stock ≤ threshold are listed, with best available source from other branches. Toggle "Only show replenishable" to see only items that can be fulfilled from another branch.</div>`;
+    if (alerts.length > 200) html +=
+        `<tr><td colspan="6">... and ${alerts.length-200} more alerts. Adjust threshold or filters to refine.</td></tr>`;
+    html +=
+        `</tbody></table><div style="font-size:12px; margin-top:16px; background:#f1f5f9; padding:12px; border-radius:24px;">💡 AI logic: For a focused branch, items with stock ≤ threshold are listed, with best available source from other branches. Toggle "Only show replenishable" to see only items that can be fulfilled from another branch.</div>`;
     modalResultsContainer.innerHTML = html;
 }
 
@@ -543,6 +584,7 @@ function openAIModal() {
     runFullscreenAnalysis();
     modalOverlay.classList.add('active');
 }
+
 function closeAIModal() { modalOverlay.classList.remove('active'); }
 stockAiBtn.addEventListener('click', openAIModal);
 closeModalBtn.addEventListener('click', closeAIModal);
