@@ -1,901 +1,1471 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover" />
-    <title>Homedecor Portal | AI Stock Monitor & Secure Access</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+<title>Local Dataset | Upload 2 Files, Merge &amp; View</title>
 
-    <!-- External styles (all CSS is inside this file) -->
-    <style>
-        /* RESET & GLOBAL */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<!-- ===== STYLES ===== -->
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f0f2f5;
+        width: 100%;
+        overflow-x: auto;
+    }
 
-        html,
-        body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #eef2f7;
-            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-        }
+    /* ----- DASHBOARD CONTAINER ----- */
+    .dashboard-main-container { display: block; width: 100%; }
 
-        /* LOGIN OVERLAY (NO REGISTRATION) */
-        .auth-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(25, 45, 60, 0.94);
-            backdrop-filter: blur(10px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-            transition: opacity 0.35s ease;
-        }
+    /* ----- UPLOAD CONTAINER ----- */
+    .upload-container {
+        background: white; padding: 20px 24px; margin-bottom: 24px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08); width: 100%;
+    }
+    .header-info {
+        display: flex; justify-content: space-between; align-items: center;
+        flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+        padding-bottom: 12px; border-bottom: 2px solid #e9edf2;
+    }
+    .title-section h2 { margin: 0; font-size: 1.5rem; }
+    .single-dataset-badge {
+        background: #e8f0fe; padding: 4px 12px; border-radius: 30px;
+        font-size: 11px; color: #1e466e; display: inline-flex;
+        align-items: center; gap: 6px; margin-left: 12px;
+    }
+    .last-updated-section {
+        background: #e8f0fe; padding: 8px 16px; border-radius: 40px;
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px;
+    }
+    .last-updated-label { font-weight: 600; color: #1e466e; }
+    .last-updated-value { color: #2c6e9e; font-weight: 500; font-family: monospace; font-size: 13px; }
+    .refresh-indicator {
+        display: inline-flex; align-items: center; gap: 4px;
+        background: #dff0e4; padding: 4px 10px; border-radius: 30px;
+        font-size: 11px; color: #1f6e43;
+    }
 
-        .auth-card {
-            background: white;
-            border-radius: 36px;
-            width: 90%;
-            max-width: 460px;
-            padding: 32px 28px 38px;
-            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.3);
-            text-align: center;
-            animation: fadeSlideUp 0.4s ease;
-        }
+    /* ----- ADMIN SECTION ----- */
+    .stats-grid { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+    .stat-card {
+        flex: 1; background: linear-gradient(135deg, #f6f9fc 0%, #eef2f7 100%);
+        padding: 16px; border-radius: 20px; text-align: center;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05); min-width: 120px;
+    }
+    .stat-value { font-size: 32px; font-weight: 800; color: #1e466e; line-height: 1.2; }
+    .stat-label { font-size: 13px; color: #4a627a; margin-top: 6px; font-weight: 500; }
 
-        @keyframes fadeSlideUp {
-            from {
-                opacity: 0;
-                transform: translateY(24px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+    .how-it-works {
+        background: #f0f9ff; padding: 14px 18px; border-radius: 16px; margin-bottom: 16px;
+        border: 1px solid #bae6fd; font-size: 13px; color: #1f3b4c; line-height: 1.7;
+    }
+    .how-it-works ol { padding-left: 20px; margin-top: 4px; }
+    .file-block { margin-bottom: 14px; }
+    .file-block label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 13px; color: #1f3b4c; }
+    .file-block .file-info { font-size: 12px; color: #4a627a; margin-top: 4px; }
 
-        .auth-icon {
-            font-size: 56px;
-            margin-bottom: 10px;
-        }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0 12px; }
+    input[type="file"] {
+        padding: 8px 12px; border: 1px solid #ccc; border-radius: 40px;
+        background: #fafafa; width: 100%;
+    }
+    button {
+        background-color: #2c6e9e; color: white; padding: 8px 18px;
+        border: none; border-radius: 40px; cursor: pointer; font-weight: 600;
+        transition: 0.2s; font-size: 13px; white-space: nowrap;
+    }
+    button:hover:not(:disabled) { background-color: #1e4e72; transform: scale(1.02); }
+    button:disabled { background-color: #b0c4de; cursor: not-allowed; transform: none; }
+    .load-btn { background-color: #2c6e9e; }
+    .delete-btn { background-color: #c7452c; }
+    .delete-btn:hover:not(:disabled) { background-color: #a2341e; }
+    .export-btn { background-color: #1f7a4d; }
+    .export-btn:hover:not(:disabled) { background-color: #155c39; }
 
-        .auth-card h2 {
-            font-size: 1.8rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #1f4e6e, #0f2c40);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            margin-bottom: 6px;
-        }
+    .progress-container { margin: 18px 0; display: none; }
+    .progress-bar { width: 100%; height: 28px; background-color: #e9ecef; border-radius: 30px; overflow: hidden; }
+    .progress-fill {
+        height: 100%; background-color: #2b8c4e; transition: width 0.25s ease;
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-weight: bold; font-size: 13px;
+    }
+    .batch-info { font-size: 12px; margin-top: 6px; color: #2c5a7a; }
 
-        .auth-sub {
-            color: #4a627a;
-            font-size: 12px;
-            margin-bottom: 28px;
-            border-bottom: 1px solid #e9edf2;
-            display: inline-block;
-            padding-bottom: 6px;
-        }
+    .status { margin: 12px 0; padding: 12px 16px; border-radius: 40px; font-size: 14px; }
+    .success { background: #dff0e4; color: #1f6e43; border-left: 5px solid #2b8c4e; }
+    .error { background: #ffe6e5; color: #bc3f2e; border-left: 5px solid #c7452c; }
+    .info { background: #e3f0fa; color: #1e6a9f; border-left: 5px solid #2c6e9e; }
 
-        .input-group {
-            text-align: left;
-            margin-bottom: 20px;
-        }
+    /* ----- FILTER PANEL ----- */
+    .filter-panel-container {
+        background: white; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        overflow: hidden; width: 100%; border-radius: 12px; transition: all 0.2s ease;
+    }
+    .filter-panel-container.has-active-filters { background: #e8f5e9; border-left: 4px solid #2e7d32; }
+    .filter-header {
+        background: #eef2fc; padding: 12px 20px; display: flex; justify-content: space-between;
+        align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #dce5f0;
+    }
+    .filter-header h3 {
+        margin: 0; font-size: 14px; font-weight: 600; color: #1e466e;
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .hint-badge {
+        background: #d4e3fd; padding: 2px 10px; border-radius: 30px;
+        font-size: 11px; font-weight: normal; color: #1a4972;
+    }
+    .filter-actions { display: flex; gap: 10px; }
+    .columns-filter-grid {
+        padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 16px;
+        max-height: 320px; overflow-y: auto; background: #ffffff; scrollbar-width: thin;
+    }
+    .columns-filter-grid::-webkit-scrollbar { width: 8px; }
+    .columns-filter-grid::-webkit-scrollbar-track { background: #eef2f5; border-radius: 10px; }
+    .columns-filter-grid::-webkit-scrollbar-thumb { background: #bdc4d0; border-radius: 10px; }
+    .filter-card {
+        flex: 1 1 200px; min-width: 180px; background: #fafcff; border: 1px solid #e2e8f0;
+        border-radius: 16px; padding: 10px 12px; transition: all 0.2s ease;
+    }
+    .filter-card.has-column-filter {
+        background: #d9f0da; border-color: #81c784; box-shadow: 0 2px 6px rgba(46,125,50,0.15);
+    }
+    .filter-card label {
+        font-size: 12px; font-weight: 700; color: #2c5a7a; display: block;
+        margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .filter-card input {
+        width: 100%; padding: 8px 12px; border-radius: 30px; border: 1px solid #cbd5e1;
+        font-size: 12px; background: white; margin-bottom: 8px;
+    }
+    .filter-stats {
+        font-size: 10px; color: #5f7f9e; margin-top: 4px;
+        display: flex; justify-content: space-between;
+    }
+    .active-chips {
+        padding: 8px 20px 12px 20px; display: flex; flex-wrap: wrap; gap: 8px;
+        background: #f8fafd; border-top: 1px solid #e9edf2; font-size: 12px;
+    }
+    .filter-chip {
+        background: #e9f0f9; padding: 4px 12px; border-radius: 40px;
+        display: inline-flex; align-items: center; gap: 8px; font-size: 11px;
+    }
+    .clear-chip {
+        cursor: pointer; font-weight: bold; background: none; border: none;
+        color: #b91c1c; padding: 0 4px; font-size: 14px;
+    }
 
-        .input-group label {
-            font-size: 12px;
-            font-weight: 600;
-            color: #1f3b4c;
-            display: block;
-            margin-bottom: 6px;
-            letter-spacing: 0.3px;
-        }
+    /* ----- COLUMN MANAGER ----- */
+    .column-manager {
+        background: white; padding: 10px 20px; border-bottom: 1px solid #e9edf2;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px;
+    }
+    .column-manager-label {
+        font-weight: 600; color: #1e466e; background: #eef2fc;
+        padding: 4px 12px; border-radius: 30px;
+    }
+    .column-toggle-group { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+    .column-toggle-btn {
+        background: #f0f2f5; color: #1f3b4c; padding: 4px 12px; border-radius: 30px;
+        font-size: 11px; font-weight: 500; cursor: pointer;
+        border: 1px solid #d0d9e8; transition: 0.1s;
+    }
+    .column-toggle-btn.hidden-col {
+        background: #e2e8f0; color: #6c86a0; text-decoration: line-through; opacity: 0.7;
+    }
+    .column-toggle-btn.active-col { background: #2c6e9e; color: white; border-color: #2c6e9e; }
+    .reset-columns-btn { background: #6c7a89; padding: 4px 14px; font-size: 11px; }
 
-        .input-group input {
-            width: 100%;
-            padding: 12px 16px;
-            font-size: 14px;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 60px;
-            background: #fefefe;
-            transition: all 0.2s;
-            outline: none;
-            font-family: inherit;
-        }
+    /* ----- TABLE ----- */
+    .excel-table-container {
+        background: white; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        width: 100%; border-radius: 12px; transition: opacity 0.2s ease;
+    }
+    .table-wrapper { overflow-x: auto; max-height: 520px; overflow-y: auto; width: 100%; }
+    .data-table {
+        width: 100%; border-collapse: collapse; font-size: 13px;
+        font-family: 'Segoe UI', system-ui; min-width: 100%;
+    }
+    .data-table th {
+        background: #1f3b4c; color: white; padding: 12px 10px; position: sticky;
+        top: 0; z-index: 10; font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .data-table th:hover { background: #2c4e66; }
+    .th-sort { display: inline-flex; align-items: center; gap: 6px; }
+    .sort-arrow { font-size: 11px; opacity: 0.7; }
+    .data-table td { border-bottom: 1px solid #e9edf2; padding: 10px 10px; white-space: nowrap; }
+    .data-table tr:hover td { background-color: #f8fafd; }
+    .empty-placeholder { text-align: center; padding: 50px; color: #6c86a0; }
 
-        .input-group input:focus {
-            border-color: #2c6e9e;
-            box-shadow: 0 0 0 3px rgba(44, 110, 158, 0.2);
-            background: white;
-        }
+    /* ----- PAGINATION ----- */
+    .pagination {
+        display: flex; justify-content: center; gap: 12px; padding: 18px;
+        background: white; border-top: 1px solid #e2e8f0;
+    }
 
-        .auth-btn {
-            width: 100%;
-            background: linear-gradient(105deg, #1f5e7e, #0f3b52);
-            border: none;
-            border-radius: 60px;
-            padding: 12px 18px;
-            font-size: 15px;
-            font-weight: 700;
-            color: white;
-            cursor: pointer;
-            transition: 0.2s;
-            margin-top: 8px;
-            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
-        }
+    /* ----- SPINNER ----- */
+    .global-spinner-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.4); backdrop-filter: blur(3px);
+        display: flex; align-items: center; justify-content: center; z-index: 3000;
+    }
+    .spinner-card {
+        background: white; border-radius: 32px; padding: 28px 38px; text-align: center;
+        box-shadow: 0 20px 35px rgba(0,0,0,0.25); display: flex;
+        flex-direction: column; align-items: center; gap: 18px;
+    }
+    .spinner {
+        width: 52px; height: 52px; border: 5px solid #e9edf2; border-top: 5px solid #2c6e9e;
+        border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .spinner-text { font-size: 15px; font-weight: 600; color: #1e466e; }
 
-        .auth-btn:hover {
-            background: linear-gradient(105deg, #0f4a64, #0a2e40);
-            transform: scale(0.98);
-        }
+    /* ----- MOBILE FILTER MODAL ----- */
+    .mobile-filter-modal-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+        display: flex; align-items: center; justify-content: center; z-index: 10001;
+    }
+    .mobile-filter-modal-card {
+        background: white; border-radius: 32px; width: 90%; max-width: 360px;
+        max-height: 85vh; display: flex; flex-direction: column;
+        box-shadow: 0 25px 40px rgba(0,0,0,0.3); animation: fadeScale 0.2s ease;
+    }
+    @keyframes fadeScale { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .mobile-filter-header {
+        padding: 20px 20px 12px; font-weight: 700; font-size: 18px;
+        border-bottom: 1px solid #eef2f5; color: #1e466e;
+    }
+    .mobile-filter-search { padding: 12px 20px; border-bottom: 1px solid #eef2f5; }
+    .mobile-filter-search input {
+        width: 100%; padding: 12px 16px; border-radius: 40px;
+        border: 1px solid #cbd5e1; font-size: 14px;
+    }
+    .mobile-filter-list { flex: 1; overflow-y: auto; padding: 12px 20px; max-height: 50vh; }
+    .mobile-filter-item {
+        display: flex; align-items: center; gap: 12px; padding: 10px 0;
+        border-bottom: 1px solid #f0f2f5;
+    }
+    .mobile-filter-item input { width: 20px; height: 20px; }
+    .mobile-filter-item span { font-size: 14px; color: #1f3b4c; word-break: break-word; }
+    .mobile-filter-buttons {
+        padding: 16px 20px 24px; display: flex; gap: 12px; border-top: 1px solid #eef2f5;
+    }
+    .mobile-filter-buttons button { flex: 1; padding: 12px; font-size: 14px; }
 
-        .error-msg {
-            background: #ffe9e8;
-            color: #c23d2e;
-            padding: 10px 14px;
-            border-radius: 60px;
-            font-size: 12px;
-            margin-top: 16px;
-            font-weight: 500;
-        }
+    /* ----- RESPONSIVE ----- */
+    @media (max-width: 768px) {
+        .filter-card { min-width: 140px; }
+        .stat-value { font-size: 24px; }
+        .data-table th, .data-table td { padding: 8px 6px; font-size: 11px; }
+        .last-updated-section { font-size: 10px; padding: 4px 12px; }
+        .spinner-card { padding: 20px 28px; }
+        .filter-header { flex-direction: column; align-items: stretch; }
+        .filter-actions { justify-content: stretch; }
+        .filter-actions button { flex: 1; text-align: center; }
+        .columns-filter-grid { padding: 12px; gap: 12px; max-height: 360px; }
+        .filter-card { flex: 1 1 100%; min-width: auto; }
+        .filter-card input { font-size: 14px; padding: 10px 14px; }
+        .filter-stats { font-size: 11px; }
+        .column-manager { flex-direction: column; align-items: flex-start; }
+        .column-toggle-group { max-width: 100%; justify-content: flex-start; }
+        .column-toggle-btn { padding: 6px 14px; font-size: 12px; }
+        .active-chips { padding: 10px 16px; gap: 8px; }
+        .filter-chip { font-size: 12px; padding: 6px 12px; }
+    }
+    @media (max-width: 480px) {
+        .filter-header h3 { font-size: 13px; }
+        .hint-badge { font-size: 9px; }
+        .columns-filter-grid { max-height: 400px; }
+        .filter-card { padding: 8px 10px; }
+        .filter-card label { font-size: 11px; white-space: normal; word-break: break-word; }
+        .column-toggle-btn { font-size: 10px; padding: 5px 10px; }
+        .action-bar button, .action-bar input { width: 100%; text-align: center; }
+        .stats-grid .stat-card { min-width: 120px; }
+    }
+</style>
 
-        .admin-badge {
-            background: #fef4e8;
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 40px;
-            font-size: 11px;
-            color: #b45f06;
-            margin-top: 12px;
-        }
+<!-- ===== SHEETJS (Excel) ===== -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 
-        /* Main app container */
-        .main-app-container {
-            width: 100%;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            visibility: hidden;
-            opacity: 0;
-            transition: visibility 0.2s, opacity 0.25s ease;
-        }
-
-        .main-app-container.visible {
-            visibility: visible;
-            opacity: 1;
-        }
-
-        .fullscreen-core {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            height: 100vh;
-            background: white;
-            overflow: hidden;
-        }
-
-        .core-header {
-            padding: 12px 20px;
-            background: linear-gradient(135deg, #ffffff 0%, #f8fafd 100%);
-            border-bottom: 1px solid #e2e9f2;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-shrink: 0;
-        }
-
-        .title-section h1 {
-            font-size: 1.35rem;
-            font-weight: 700;
-            background: linear-gradient(145deg, #1f4e6e, #0f2c40);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-        }
-
-        .title-section p {
-            font-size: 11px;
-            color: #4a627a;
-        }
-
-        .info-panel {
-            background: #eef2fc;
-            padding: 5px 16px;
-            border-radius: 40px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
-            font-size: 12px;
-        }
-
-        .info-item {
-            display: flex;
-            align-items: baseline;
-            gap: 5px;
-        }
-
-        .info-value {
-            color: #1f3b4c;
-            font-weight: 700;
-            background: white;
-            padding: 2px 10px;
-            border-radius: 30px;
-            font-family: monospace;
-        }
-
-        .logout-btn {
-            background: #e74c3c;
-            color: white;
-            border: none;
-            border-radius: 40px;
-            padding: 6px 18px;
-            font-weight: 600;
-            font-size: 12px;
-            cursor: pointer;
-            transition: 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-        }
-        .logout-btn:hover {
-            background: #c0392b;
-            transform: scale(0.97);
-        }
-
-        .filter-toolbar {
-            padding: 10px 20px;
-            background: #ffffff;
-            border-bottom: 1px solid #e9edf2;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .search-global {
-            display: flex;
-            align-items: center;
-            background: #f1f5f9;
-            border-radius: 60px;
-            padding: 4px 14px;
-            gap: 8px;
-            flex: 2;
-            min-width: 240px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .search-global input {
-            border: none;
-            background: transparent;
-            padding: 8px 0;
-            font-size: 13px;
-            width: 100%;
-            outline: none;
-        }
-
-        .clear-search {
-            background: none;
-            border: none;
-            color: #c7452c;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 11px;
-            padding: 4px 8px;
-            border-radius: 30px;
-        }
-
-        /* CLASS NAME FILTER SECTION (main toolbar) */
-        .class-filter-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: #f1f5f9;
-            border-radius: 60px;
-            padding: 4px 12px;
-            border: 1px solid #e2e8f0;
-        }
-        .class-filter-group label {
-            font-size: 12px;
-            font-weight: 600;
-            color: #1f4e6e;
-        }
-        .class-filter-group select {
-            background: white;
-            border: 1px solid #cbd5e1;
-            border-radius: 40px;
-            padding: 6px 12px;
-            font-size: 12px;
-            outline: none;
-            cursor: pointer;
-            font-weight: 500;
-            min-width: 150px;
-        }
-        .clear-class-filter {
-            background: none;
-            border: none;
-            color: #c7452c;
-            font-weight: bold;
-            font-size: 14px;
-            cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 30px;
-        }
-        .clear-class-filter:hover {
-            background: #fee2e2;
-        }
-
-        /* AI Stock Monitor Button */
-        .stock-ai-btn {
-            background: linear-gradient(105deg, #2b6e4f, #1a4d36);
-            border: none;
-            border-radius: 60px;
-            padding: 6px 18px;
-            color: white;
-            font-weight: 600;
-            font-size: 12px;
-            cursor: pointer;
-            transition: 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            white-space: nowrap;
-        }
-        .stock-ai-btn:hover {
-            background: linear-gradient(105deg, #1f543e, #0f3826);
-            transform: scale(0.97);
-        }
-
-        /* ===== FULL SCREEN AI MODAL (REDESIGNED + MOBILE RESPONSIVE) ===== */
-        .ai-modal-overlay {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(12px);
-            z-index: 3000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            visibility: hidden;
-            opacity: 0;
-            transition: visibility 0.2s, opacity 0.25s ease;
-            padding: 0;
-            margin: 0;
-        }
-        .ai-modal-overlay.active {
-            visibility: visible;
-            opacity: 1;
-        }
-        /* FULL SCREEN CONTAINER — takes entire viewport */
-        .ai-modal-container {
-            background: #ffffff;
-            width: 100%;
-            height: 100%;
-            max-width: none;
-            border-radius: 0;
-            display: flex;
-            flex-direction: column;
-            box-shadow: none;
-            overflow: hidden;
-            animation: modalZoomIn 0.25s ease;
-        }
-        @keyframes modalZoomIn {
-            from {
-                transform: scale(0.98);
-                opacity: 0;
-            }
-            to {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-        .ai-modal-header {
-            padding: 20px 28px;
-            background: linear-gradient(135deg, #1f4e6e, #0f2c40);
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-shrink: 0;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-        }
-        .ai-modal-header h2 {
-            font-size: 1.6rem;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            font-weight: 700;
-            letter-spacing: -0.2px;
-        }
-        .close-modal-btn {
-            background: rgba(255, 255, 255, 0.2);
-            border: none;
-            font-size: 32px;
-            cursor: pointer;
-            color: white;
-            border-radius: 60px;
-            width: 52px;
-            height: 52px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: 0.2s;
-            font-weight: 300;
-            backdrop-filter: blur(4px);
-        }
-        .close-modal-btn:hover {
-            background: #e74c3c;
-            transform: scale(0.96);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-        }
-        .ai-modal-filters {
-            padding: 18px 28px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 20px;
-            flex-shrink: 0;
-        }
-        .filter-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: white;
-            padding: 6px 18px;
-            border-radius: 60px;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
-        }
-        .filter-item label {
-            font-weight: 700;
-            font-size: 13px;
-            color: #1f3b4c;
-        }
-        .filter-item select,
-        .filter-item input {
-            padding: 8px 14px;
-            border-radius: 40px;
-            border: 1px solid #cbd5e1;
-            background: white;
-            outline: none;
-            font-size: 13px;
-            font-weight: 500;
-        }
-        .filter-item input {
-            width: 100px;
-            text-align: center;
-        }
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: white;
-            padding: 6px 18px;
-            border-radius: 60px;
-            border: 1px solid #cbd5e1;
-        }
-        .checkbox-item label {
-            font-weight: 600;
-            font-size: 12px;
-            color: #1f3b4c;
-            cursor: pointer;
-        }
-        .checkbox-item input {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-            margin: 0;
-        }
-        .ai-summary-badge {
-            background: #eef7ea;
-            padding: 8px 24px;
-            border-radius: 60px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #1f543e;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        }
-        /* AI RESULTS AREA - enhanced for mobile scrolling */
-        .ai-results-area {
-            flex: 1;
-            overflow-y: auto;
-            overflow-x: auto;
-            padding: 24px 28px;
-            background: #ffffff;
-            -webkit-overflow-scrolling: touch;
-        }
-        /* Analysis table - responsive improvements */
-        .analysis-full-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13.5px;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-            min-width: 600px;
-        }
-        .analysis-full-table th {
-            background: #2c5e3f;
-            color: white;
-            padding: 14px 12px;
-            position: sticky;
-            top: 0;
-            font-weight: 700;
-            font-size: 13px;
-            white-space: nowrap;
-        }
-        .analysis-full-table td {
-            border-bottom: 1px solid #e9edf2;
-            padding: 12px 12px;
-            vertical-align: top;
-            background-color: white;
-        }
-        .analysis-full-table tr:hover td {
-            background: #fef9e6;
-        }
-        .badge-low-modal {
-            background: #f7d7c3;
-            color: #b43b0c;
-            border-radius: 30px;
-            padding: 4px 12px;
-            font-weight: 700;
-            display: inline-block;
-            font-size: 11px;
-            white-space: nowrap;
-        }
-        .badge-source-modal {
-            background: #d3e6d3;
-            color: #1e5a2e;
-            border-radius: 30px;
-            padding: 4px 12px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-        .empty-monitor-modal {
-            text-align: center;
-            padding: 60px 20px;
-            color: #6c86a0;
-            font-style: italic;
-            font-size: 1.1rem;
-            background: #ffffff;
-            border-radius: 32px;
-        }
-
-        /* Product table */
-        .table-wrapper {
-            flex: 1;
-            overflow-x: auto;
-            overflow-y: auto;
-            width: 100%;
-            scrollbar-width: thin;
-        }
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-        .data-table th {
-            background: #1f3b4c;
-            color: white;
-            padding: 11px 12px;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            font-weight: 600;
-            white-space: nowrap;
-            cursor: pointer;
-        }
-        .data-table td {
-            border-bottom: 1px solid #e9edf2;
-            padding: 10px 12px;
-            white-space: nowrap;
-        }
-        .data-table tr:hover td {
-            background-color: #f8fafd;
-        }
-        .highlight-match {
-            background-color: #ffecb3;
-            font-weight: 600;
-            border-radius: 12px;
-            padding: 0 3px;
-        }
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-            padding: 10px 20px;
-            background: white;
-            border-top: 1px solid #e2e8f0;
-            flex-shrink: 0;
-        }
-        .pagination button {
-            background-color: #2c6e9e;
-            color: white;
-            border: none;
-            border-radius: 40px;
-            padding: 6px 20px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .pagination button:disabled {
-            background-color: #bdd4e8;
-            cursor: not-allowed;
-        }
-        .page-info {
-            background: #eef2fc;
-            padding: 4px 16px;
-            border-radius: 40px;
-            font-size: 12px;
-        }
-        .empty-placeholder {
-            text-align: center;
-            padding: 50px;
-            color: #6c86a0;
-        }
-        .loading-spinner-local {
-            display: inline-block;
-            width: 18px;
-            height: 18px;
-            border: 2px solid #e0e7ef;
-            border-top: 2px solid #2c6e9e;
-            border-radius: 50%;
-            animation: spin 0.6s linear infinite;
-        }
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* ========== ENHANCED MOBILE RESPONSIVENESS FOR AI MODAL ========== */
-        @media (max-width: 700px) {
-            .core-header,
-            .filter-toolbar {
-                padding: 8px 12px;
-            }
-            .data-table th,
-            .data-table td {
-                padding: 7px 8px;
-                font-size: 11px;
-            }
-            .ai-modal-header h2 {
-                font-size: 1.2rem;
-            }
-            .ai-modal-filters {
-                padding: 12px 16px;
-                gap: 12px;
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .filter-item,
-            .checkbox-item {
-                padding: 8px 16px;
-                gap: 12px;
-                justify-content: space-between;
-                flex-wrap: wrap;
-            }
-            .filter-item select,
-            .filter-item input {
-                flex: 1;
-                min-width: 120px;
-            }
-            .ai-summary-badge {
-                font-size: 11px;
-                padding: 8px 16px;
-                text-align: center;
-                word-break: break-word;
-            }
-            .ai-results-area {
-                padding: 16px 12px;
-            }
-            .analysis-full-table {
-                min-width: 550px;
-                font-size: 12px;
-            }
-            .analysis-full-table th {
-                padding: 10px 8px;
-                font-size: 11px;
-                white-space: nowrap;
-            }
-            .analysis-full-table td {
-                padding: 10px 8px;
-            }
-            .analysis-full-table td:first-child,
-            .analysis-full-table td:last-child {
-                white-space: normal;
-                word-break: break-word;
-                max-width: 180px;
-            }
-            .badge-low-modal,
-            .badge-source-modal {
-                white-space: normal;
-                word-break: keep-all;
-                display: inline-block;
-                font-size: 10px;
-                padding: 3px 8px;
-            }
-            .close-modal-btn {
-                width: 44px;
-                height: 44px;
-                font-size: 28px;
-            }
-            .ai-modal-header {
-                padding: 14px 18px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .filter-item,
-            .checkbox-item {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 8px;
-                border-radius: 32px;
-                background: #ffffff;
-                width: 100%;
-            }
-            .filter-item label,
-            .checkbox-item label {
-                font-size: 12px;
-            }
-            .filter-item select,
-            .filter-item input {
-                width: 100%;
-                padding: 10px 12px;
-            }
-            .ai-modal-filters {
-                gap: 12px;
-                padding: 12px;
-            }
-            .ai-summary-badge {
-                font-size: 10px;
-                text-align: center;
-            }
-            .analysis-full-table {
-                min-width: 500px;
-            }
-            .analysis-full-table td:first-child,
-            .analysis-full-table td:last-child {
-                max-width: 140px;
-            }
-            .ai-results-area {
-                padding: 12px 8px;
-            }
-        }
-    </style>
-
-    <!-- Firebase SDKs (loaded from CDN) -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js">
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js">
-    </script>
-
-    <!-- External JavaScript file (script.js) -->
-    <script src="script.js" defer></script>
+<!-- ===== PAPAPARSE (CSV streaming) ===== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 </head>
 <body>
 
-    <!-- AUTHENTICATION OVERLAY (ONLY LOGIN) -->
-    <div id="authOverlay" class="auth-overlay">
-        <div class="auth-card">
-            <div class="auth-icon">🔐</div>
-            <h2>Homedecor Portal</h2>
-            <div class="auth-sub">secure access · product core + AI stock monitor</div>
-            <form id="loginForm" action="javascript:void(0);">
-                <div class="input-group"><label>👤 Username</label><input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="off" /></div>
-                <div class="input-group"><label>🔒 Password</label><input type="password" id="loginPassword" placeholder="••••••" /></div>
-                <button type="submit" class="auth-btn">➤ Access Dashboard</button>
-                <div id="loginErrorMsg" style="min-height: 48px;"></div>
-                <div class="admin-badge">🔒 Authorized personnel only</div>
-            </form>
+<!-- ============================================================ -->
+<!--  DASHBOARD                                                   -->
+<!-- ============================================================ -->
+<div id="dashboardMainContainer" class="dashboard-main-container">
+
+    <!-- ---- UPLOAD CONTAINER ---- -->
+    <div class="upload-container">
+        <div class="header-info">
+            <div class="title-section">
+                <h2>📊 Product Dataset <span class="single-dataset-badge">💾 Auto‑load on page open</span></h2>
+            </div>
+            <div class="last-updated-section">
+                <span class="last-updated-label">🕒 Last Updated:</span>
+                <span class="last-updated-value" id="lastUpdatedTime">—</span>
+                <span class="refresh-indicator" id="refreshIndicator">🔄 Local</span>
+            </div>
+        </div>
+
+        <!-- Admin-free section (always visible) -->
+        <div id="adminSection">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-value" id="totalRows">0</div><div class="stat-label">Total Rows</div></div>
+                <div class="stat-card"><div class="stat-value" id="uploadSpeed">0</div><div class="stat-label">Rows/Second (upload)</div></div>
+                <div class="stat-card"><div class="stat-value" id="batchProgress">0</div><div class="stat-label">Batches Completed</div></div>
+                <div class="stat-card"><div class="stat-value" id="filteredCount">—</div><div class="stat-label">Filtered Rows</div></div>
+            </div>
+
+            <div class="how-it-works">
+                <strong>📌 How it works</strong>
+                <ol>
+                    <li>Choose the <b>Main Product file</b> (.csv / .xlsx / .xls).</li>
+                    <li><i>(Optional)</i> Choose the <b>Branch Stock file</b> (SKU + 1001, 1002, 1006, 1007, 1008, 1010, 1011).</li>
+                    <li>Click <b>Upload, Merge &amp; Load</b>. The two files are merged by SKU and saved into <b>your browser's local storage</b>.</li>
+                    <li>The saved data reloads automatically on page open — no re-upload needed.</li>
+                </ol>
+            </div>
+
+            <div class="file-block">
+                <label for="mainFile">1️⃣ Main Product file</label>
+                <input type="file" id="mainFile" accept=".csv, .xlsx, .xls, .xlsm" />
+                <div class="file-info" id="mainFileInfo"></div>
+            </div>
+            <div class="file-block">
+                <label for="branchFile">2️⃣ Branch Stock file — optional</label>
+                <input type="file" id="branchFile" accept=".csv, .xlsx, .xls, .xlsm" />
+                <div class="file-info" id="branchFileInfo"></div>
+            </div>
+
+            <div class="action-bar">
+                <button id="uploadBtn">📤 Upload, Merge &amp; Load</button>
+                <button id="loadBtn" class="load-btn">🔄 Refresh from Local Storage</button>
+                <button id="exportAllBtn" class="export-btn">📥 Export All to Excel</button>
+                <button id="exportFilteredBtn" class="export-btn">📥 Export Filtered to Excel</button>
+                <button id="deleteBtn" class="delete-btn">🗑️ Delete All Data</button>
+            </div>
+
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar"><div class="progress-fill" id="progressFill">0%</div></div>
+                <div class="batch-info" id="batchInfo"></div>
+            </div>
+
+            <div id="status"></div>
         </div>
     </div>
 
-    <!-- MAIN APPLICATION (PRODUCT CORE) -->
-    <div id="mainAppContainer" class="main-app-container">
-        <div class="fullscreen-core">
-            <div class="core-header">
-                <div class="title-section">
-                    <h1>📦 Product Core | Homedecor</h1>
-                    <p>SKU · STOCK CODE · UPC · CLASS NAME · ITEM DESCRIPTION · RETAIL PRICE · COST RECOVERY (%) · Branch Stock (1001-1011)</p>
-                </div>
-                <div class="info-panel">
-                    <div class="info-item"><span>📊 Total</span><span class="info-value" id="totalRowsDisplay">—</span></div>
-                    <div class="info-item"><span>🔍 Filtered</span><span class="info-value" id="filteredCountDisplay">—</span></div>
-                    <div class="last-updated-badge" style="background:#dff0e4; border-radius:30px; padding:3px 12px; font-size:11px;">🕒 sync: <span id="lastSyncTime">—</span></div>
-                    <button id="logoutButton" class="logout-btn">🚪 Logout</button>
+    <!-- ---- FILTER PANEL ---- -->
+    <div id="filterPanelArea" style="display:none;">
+        <div class="filter-panel-container" id="mainFilterContainer">
+            <div class="filter-header">
+                <h3>🔍 Column Filters <span class="hint-badge">✨ Hint Match: "flower" matches "flowers", "flowering"</span></h3>
+                <div class="filter-actions">
+                    <button id="applyAllFiltersBtn">Apply Filters</button>
+                    <button id="resetAllFiltersBtn">Reset All Filters</button>
                 </div>
             </div>
-            <div class="filter-toolbar">
-                <div class="search-global">
-                    <span>🔍</span>
-                    <input type="text" id="globalSearchInput" placeholder="Search across SKU, STOCK CODE, UPC, description, price..." autocomplete="off" />
-                    <button id="clearGlobalSearch" class="clear-search">✖ Clear</button>
-                </div>
-                <div class="class-filter-group">
-                    <label>🏷️ CLASS NAME:</label>
-                    <select id="classFilterSelect">
-                        <option value="">All Categories</option>
-                    </select>
-                    <button id="clearClassFilter" class="clear-class-filter" title="Clear class filter">✖</button>
-                </div>
-                <button id="stockMonitorAiBtn" class="stock-ai-btn">🧠 AI Stock Monitor (Full‑Screen)</button>
-            </div>
-
-            <div class="table-wrapper" id="tableWrapper">
-                <table class="data-table" id="coreDataTable">
-                    <thead id="tableHeader"></thead>
-                    <tbody id="tableBody">
-                        <tr>
-                            <td colspan="15" class="empty-placeholder">🔐 Please authenticate to load data...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="pagination" id="paginationControls" style="display: none;">
-                <button id="prevPageBtn">◀ Previous</button>
-                <span class="page-info" id="pageInfoSpan">Page 1</span>
-                <button id="nextPageBtn">Next ▶</button>
-            </div>
+            <div id="dynamicFilterCards" class="columns-filter-grid"></div>
+            <div id="activeFilterChips" class="active-chips"></div>
         </div>
     </div>
 
-    <!-- FULLSCREEN AI MODAL with BRANCH FILTER + REPLENISHABLE TOGGLE -->
-    <div id="aiFullscreenModal" class="ai-modal-overlay">
-        <div class="ai-modal-container">
-            <div class="ai-modal-header">
-                <h2>🧠 AI INVENTORY ADVISOR · cross‑branch replenishment <span style="font-size: 0.9rem;">(full‑screen analysis)</span></h2>
-                <button id="closeFullscreenModal" class="close-modal-btn" aria-label="Close fullscreen">✕</button>
-            </div>
-            <div class="ai-modal-filters">
-                <div class="filter-item">
-                    <label>📍 Focus Branch:</label>
-                    <select id="modalBranchFilter">
-                        <option value="">All Branches (Cross‑Branch Alerts)</option>
-                    </select>
-                </div>
-                <div class="filter-item">
-                    <label>📂 Filter by CLASS NAME:</label>
-                    <select id="modalClassFilter">
-                        <option value="">All Categories</option>
-                    </select>
-                </div>
-                <div class="filter-item">
-                    <label>⚠️ Low stock threshold (units):</label>
-                    <input type="number" id="modalLowStockThreshold" value="5" step="1" min="0" />
-                </div>
-                <div class="checkbox-item">
-                    <input type="checkbox" id="onlyReplenishableCheckbox" />
-                    <label>🔄 Only show items that can be replenished from another branch</label>
-                </div>
-                <div id="modalSummaryStats" class="ai-summary-badge">🧠 AI ready — adjust filters</div>
-            </div>
-            <div class="ai-results-area" id="modalResultsContainer">
-                <div class="empty-monitor-modal">✨ Select branch, class and threshold. AI will show low‑stock items and identify available stock in other branches for replenishment.</div>
-            </div>
+    <!-- ---- COLUMN MANAGER ---- -->
+    <div id="columnManagerArea" style="display:none;">
+        <div class="column-manager">
+            <span class="column-manager-label">👁️ Show/Hide Columns</span>
+            <div id="columnToggleGroup" class="column-toggle-group"></div>
+            <button id="resetColumnVisibilityBtn" class="reset-columns-btn">Reset All Columns</button>
         </div>
     </div>
+
+    <!-- ---- TABLE ---- -->
+    <div class="excel-table-container" id="excelTableContainer" style="display:none;">
+        <div class="table-wrapper">
+            <table class="data-table" id="dataTable">
+                <thead id="tableHeader"></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination" style="display:none;">
+            <button id="prevPage">◀ Previous</button>
+            <span class="page-info" id="pageInfo">Page 1</span>
+            <button id="nextPage">Next ▶</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- ============================================================ -->
+<!--  JAVASCRIPT                                                  -->
+<!-- ============================================================ -->
+<script>
+    // ================================================================
+    //  CONSTANTS
+    // ================================================================
+    const BRANCH_CODES  = ["1001", "1002", "1006", "1007", "1008", "1010", "1011"];
+    const STORAGE_DATA_KEY = 'csv_dataset_current'; // single dataset slot
+
+    const STORAGE_KEYS = {
+        FILTER_TEXTS:      'csv_persist_filter_texts',
+        FILTER_SELECTED:   'csv_persist_filter_selected',
+        SORT_COL:          'csv_persist_sort_col',
+        SORT_DIR:          'csv_persist_sort_dir',
+        COLUMN_VISIBILITY: 'csv_persist_column_visibility'
+    };
+
+    // ================================================================
+    //  STATE
+    // ================================================================
+    let rawDataset = [];
+    let currentHeaders = [];
+    let filteredSortedData = [];
+    let currentPage = 1;
+    const ROWS_PER_PAGE = 100;
+
+    let columnSearchTexts = {};
+    let columnSelectedValues = {};
+    let sortConfig = { column: null, direction: 'asc' };
+    let columnVisibility = {};
+
+    let currentMetadata = null;
+    let activeSpinner = null;
+    let activeDropdown = null;
+    let filterInputTimer = null;
+
+    // ================================================================
+    //  DOM REFS
+    // ================================================================
+    const $ = (id) => document.getElementById(id);
+
+    const mainFileInput    = $('mainFile');
+    const branchFileInput  = $('branchFile');
+    const mainFileInfo     = $('mainFileInfo');
+    const branchFileInfo   = $('branchFileInfo');
+    const uploadBtn        = $('uploadBtn');
+    const loadBtn          = $('loadBtn');
+    const deleteBtn        = $('deleteBtn');
+    const statusDiv        = $('status');
+    const progressContainer= $('progressContainer');
+    const progressFill     = $('progressFill');
+    const batchInfo        = $('batchInfo');
+    const totalRowsElem    = $('totalRows');
+    const uploadSpeedElem  = $('uploadSpeed');
+    const batchProgressElem= $('batchProgress');
+    const filteredCountSpan= $('filteredCount');
+    const excelContainer   = $('excelTableContainer');
+    const filterPanelArea  = $('filterPanelArea');
+    const columnManagerArea= $('columnManagerArea');
+    const dynamicFilterCards = $('dynamicFilterCards');
+    const activeFilterChips= $('activeFilterChips');
+    const tableHeader      = $('tableHeader');
+    const tableBody        = $('tableBody');
+    const mainFilterContainer = $('mainFilterContainer');
+    const columnToggleGroup= $('columnToggleGroup');
+    const resetColumnVisibilityBtn = $('resetColumnVisibilityBtn');
+    const lastUpdatedTimeSpan = $('lastUpdatedTime');
+    const applyAllFiltersBtn  = $('applyAllFiltersBtn');
+    const resetAllFiltersBtn  = $('resetAllFiltersBtn');
+    const prevPageBtn      = $('prevPage');
+    const nextPageBtn      = $('nextPage');
+    const pageInfo         = $('pageInfo');
+
+    // ================================================================
+    //  UTILITIES
+    // ================================================================
+    function escapeHtml(str) {
+        if (!str && str !== 0) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatTimestamp(timestamp) {
+        if (!timestamp) return '—';
+        try {
+            const d = new Date(timestamp);
+            return d.toLocaleString('en-US', {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+            });
+        } catch (_) {
+            return String(timestamp);
+        }
+    }
+
+    function tsOf(v) {
+        if (typeof v === 'number') return v;
+        const n = Number(v);
+        if (!isNaN(n) && v !== '' && v !== null) return n;
+        const p = Date.parse(v);
+        return isNaN(p) ? 0 : p;
+    }
+
+    function updateLastUpdatedDisplay(meta) {
+        if (meta && meta.timestamp) {
+            lastUpdatedTimeSpan.innerHTML =
+                `${formatTimestamp(tsOf(meta.timestamp))} <span style="font-size:10px;opacity:0.7;">(${escapeHtml(meta.fileName || 'CSV')})</span>`;
+        } else {
+            lastUpdatedTimeSpan.textContent = '—';
+        }
+    }
+
+    let statusTimer = null;
+    function showStatus(msg, type, sticky) {
+        if (!statusDiv) return;
+        statusDiv.innerHTML = msg;
+        statusDiv.className = `status ${type}`;
+        clearTimeout(statusTimer);
+        if (!sticky) {
+            statusTimer = setTimeout(() => {
+                if (statusDiv.innerHTML === msg) statusDiv.innerHTML = '';
+            }, 6000);
+        }
+    }
+
+    // ----- SPINNER -----
+    function showGlobalSpinner(message = 'Loading data...') {
+        if (activeSpinner) hideGlobalSpinner();
+        const overlay = document.createElement('div');
+        overlay.className = 'global-spinner-overlay';
+        overlay.innerHTML = `
+            <div class="spinner-card">
+                <div class="spinner"></div>
+                <div class="spinner-text">${escapeHtml(message)}</div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+        activeSpinner = overlay;
+    }
+    function hideGlobalSpinner() {
+        if (activeSpinner) { activeSpinner.remove(); activeSpinner = null; }
+    }
+    function withSpinner(promise, message = 'Processing...') {
+        showGlobalSpinner(message);
+        return promise.finally(() => hideGlobalSpinner());
+    }
+
+    // ================================================================
+    //  LOCAL PREFERENCES
+    // ================================================================
+    function saveAllPreferences() {
+        try {
+            localStorage.setItem(STORAGE_KEYS.FILTER_TEXTS, JSON.stringify(columnSearchTexts));
+            const selSer = {};
+            for (const col in columnSelectedValues) {
+                if (columnSelectedValues[col]?.size) selSer[col] = Array.from(columnSelectedValues[col]);
+            }
+            localStorage.setItem(STORAGE_KEYS.FILTER_SELECTED, JSON.stringify(selSer));
+            localStorage.setItem(STORAGE_KEYS.SORT_COL, sortConfig.column || '');
+            localStorage.setItem(STORAGE_KEYS.SORT_DIR, sortConfig.direction);
+            localStorage.setItem(STORAGE_KEYS.COLUMN_VISIBILITY, JSON.stringify(columnVisibility));
+        } catch (_) { /* ignore */ }
+    }
+
+    function loadPreferencesIntoState() {
+        try {
+            columnSearchTexts = {};
+            columnSelectedValues = {};
+            columnVisibility = {};
+
+            const texts = localStorage.getItem(STORAGE_KEYS.FILTER_TEXTS);
+            if (texts) {
+                const p = JSON.parse(texts);
+                for (const h of currentHeaders) if (p[h]) columnSearchTexts[h] = p[h];
+            }
+            const sel = localStorage.getItem(STORAGE_KEYS.FILTER_SELECTED);
+            if (sel) {
+                const p = JSON.parse(sel);
+                for (const h of currentHeaders) {
+                    if (p[h] && Array.isArray(p[h])) columnSelectedValues[h] = new Set(p[h]);
+                }
+            }
+            const sc = localStorage.getItem(STORAGE_KEYS.SORT_COL);
+            const sd = localStorage.getItem(STORAGE_KEYS.SORT_DIR);
+            if (sc && currentHeaders.includes(sc)) {
+                sortConfig = { column: sc, direction: (sd === 'asc' || sd === 'desc') ? sd : 'asc' };
+            } else {
+                sortConfig = { column: null, direction: 'asc' };
+            }
+            const vis = localStorage.getItem(STORAGE_KEYS.COLUMN_VISIBILITY);
+            if (vis) {
+                const p = JSON.parse(vis);
+                for (const h of currentHeaders) columnVisibility[h] = p[h] !== undefined ? p[h] : true;
+            } else {
+                currentHeaders.forEach(h => columnVisibility[h] = true);
+            }
+        } catch (_) { /* ignore */ }
+    }
+
+    function clearEmptyView(message) {
+        tableBody.innerHTML = `<tr><td colspan="100" class="empty-placeholder">${escapeHtml(message)}</td></tr>`;
+        rawDataset = [];
+        filteredSortedData = [];
+        currentHeaders = [];
+        totalRowsElem.innerText = '0';
+        filteredCountSpan.innerText = '0';
+        excelContainer.style.display = 'none';
+        filterPanelArea.style.display = 'none';
+        columnManagerArea.style.display = 'none';
+        updateLastUpdatedDisplay(null);
+    }
+
+    // ================================================================
+    //  SAVE TO LOCAL STORAGE
+    // ================================================================
+    function saveMergedToLocalStorage(merged, fileName) {
+        const rows = merged.data.map(row => {
+            const o = {};
+            for (const h of merged.headers) {
+                const v = row[h];
+                o[h] = (v === undefined || v === null) ? '' : String(v);
+            }
+            return o;
+        });
+
+        const dataset = {
+            metadata: {
+                completed: true,
+                timestamp: Date.now(),
+                headers: merged.headers.slice(),
+                originalHeaders: merged.headers.slice(),
+                totalRows: rows.length,
+                fileName
+            },
+            rows
+        };
+
+        const json = JSON.stringify(dataset);
+        try {
+            localStorage.setItem(STORAGE_DATA_KEY, json);
+        } catch (e) {
+            if (e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''))) {
+                throw new Error('Dataset is too large for localStorage (~5–10 MB). Try a smaller file or use a different browser.');
+            }
+            throw e;
+        }
+        return { totalRows: rows.length, bytes: json.length };
+    }
+
+    // ================================================================
+    //  LOAD DATASET FROM LOCAL STORAGE
+    // ================================================================
+    async function loadLatestData() {
+        let loaded = false;
+        await withSpinner((async () => {
+            if (loadBtn) loadBtn.disabled = true;
+
+            const json = localStorage.getItem(STORAGE_DATA_KEY);
+            if (!json) {
+                clearEmptyView('📭 No data saved yet. Upload the files to get started.');
+                return;
+            }
+
+            let dataset;
+            try { dataset = JSON.parse(json); }
+            catch (_) { throw new Error('Stored dataset is corrupted. Click "Delete All Data" and re-upload.'); }
+
+            const rows = Array.isArray(dataset.rows) ? dataset.rows : [];
+            if (!rows.length) throw new Error('Stored dataset is empty.');
+
+            rawDataset = rows;
+            currentMetadata = dataset.metadata || {};
+            currentHeaders = (Array.isArray(currentMetadata.headers) && currentMetadata.headers.length)
+                ? currentMetadata.headers.slice()
+                : Object.keys(rawDataset[0] || {});
+
+            totalRowsElem.innerText = rawDataset.length.toLocaleString();
+            updateLastUpdatedDisplay(currentMetadata);
+
+            loadPreferencesIntoState();
+            applyFiltersAndSort();
+            currentPage = 1;
+
+            excelContainer.style.display = 'block';
+            filterPanelArea.style.display = 'block';
+            columnManagerArea.style.display = 'block';
+
+            rebuildFilterCards();
+            renderColumnManager();
+            renderTable();
+            updateFilterChipsDisplay();
+
+            loaded = true;
+        })(), 'Loading dataset...')
+            .catch(err => {
+                console.error(err);
+                showStatus('Load error: ' + err.message, 'error');
+            })
+            .finally(() => {
+                if (loadBtn) loadBtn.disabled = false;
+            });
+
+        return loaded;
+    }
+
+    // ================================================================
+    //  MERGE TWO FILES (Main Product + Branch Stock, joined by SKU)
+    // ================================================================
+    function findSkuColumn(headers) {
+        for (const n of ['sku', 'stock code', 'stockcode', 'item code', 'itemcode', 'product code']) {
+            const f = headers.find(x => String(x).trim().toLowerCase() === n);
+            if (f) return f;
+        }
+        return null;
+    }
+    function findBranchColumn(headers, code) {
+        return headers.find(x => String(x).trim() === code) || null;
+    }
+
+    function mergeDatasets(main, branch) {
+        if (!main.headers.length) throw new Error('Main file has no headers.');
+        if (!branch.headers.length) throw new Error('Branch file has no headers.');
+        const ns = v => String(v === null || v === undefined ? '' : v).trim().replace(/\.0+$/, '');
+        const mk = findSkuColumn(main.headers), bk = findSkuColumn(branch.headers);
+        if (!mk) throw new Error('Main file has no SKU column (SKU / STOCK CODE / ITEM CODE).');
+        if (!bk) throw new Error('Branch file has no SKU column (SKU / STOCK CODE / ITEM CODE).');
+        const bcols = BRANCH_CODES.filter(bc => findBranchColumn(branch.headers, bc) !== null);
+        if (!bcols.length) throw new Error('Branch file has none of: ' + BRANCH_CODES.join(', '));
+
+        const lookup = {};
+        for (const row of branch.data) {
+            const sku = ns(row[bk]);
+            if (!sku) continue;
+            const e = {};
+            for (const bc of bcols) {
+                const c = findBranchColumn(branch.headers, bc);
+                e[bc] = row[c] !== undefined ? row[c] : '';
+            }
+            lookup[sku] = e;
+        }
+
+        const mh = main.headers.slice();
+        const append = bcols.filter(bc => !mh.some(h => String(h).trim() === bc));
+        const out = [...mh, ...append];
+        let matched = 0;
+        const data = main.data.map(row => {
+            const bv = lookup[ns(row[mk])];
+            if (bv) matched++;
+            const o = { ...row };
+            for (const bc of bcols) {
+                if (Object.prototype.hasOwnProperty.call(row, bc) || append.includes(bc)) {
+                    o[bc] = bv && bv[bc] !== undefined ? bv[bc] : (row[bc] !== undefined ? row[bc] : '');
+                }
+            }
+            return o;
+        });
+        return {
+            headers: out, data,
+            stats: { totalMain: main.data.length, totalBranch: branch.data.length, matched, branchCols: bcols }
+        };
+    }
+
+    // ================================================================
+    //  FILE PARSING (PAPAPARSE FOR CSV / SHEETJS FOR EXCEL)
+    // ================================================================
+    async function parseFileToObjects(file) {
+        const fileName = file.name.toLowerCase();
+
+        if (fileName.endsWith('.csv')) {
+            return new Promise((resolve, reject) => {
+                const results = [];
+                let headers = [];
+                let isFirstRow = true;
+
+                Papa.parse(file, {
+                    step: function (row) {
+                        const data = row.data;
+                        if (isFirstRow) {
+                            headers = data.map(h => String(h).trim());
+                            isFirstRow = false;
+                            return;
+                        }
+                        if (data.length === 0 || data.every(v => v === '')) return;
+                        const obj = {};
+                        headers.forEach((h, idx) => {
+                            if (!h) return;
+                            obj[h] = data[idx] !== undefined ? String(data[idx]).trim() : '';
+                        });
+                        results.push(obj);
+                    },
+                    complete: function () {
+                        resolve({ headers: headers.filter(Boolean), data: results });
+                    },
+                    error: function (err) {
+                        reject(new Error('CSV parsing error: ' + (err?.message || err)));
+                    },
+                    skipEmptyLines: true
+                });
+            });
+        }
+
+        const ab = await file.arrayBuffer();
+        const workbook = XLSX.read(ab);
+        if (!workbook.SheetNames.length) throw new Error(file.name + ' has no sheets.');
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const jsonData = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+        const headers = Object.keys(jsonData[0] || {});
+        const data = jsonData.map(row => {
+            const obj = {};
+            headers.forEach(h => obj[h] = row[h] !== undefined ? String(row[h]) : '');
+            return obj;
+        });
+        return { headers, data };
+    }
+
+    // ================================================================
+    //  FILTER & SORT ENGINE
+    // ================================================================
+    function isHintMatch(cellValue, searchRaw) {
+        if (!searchRaw || searchRaw.trim() === '') return true;
+        const cellStr = String(cellValue).toLowerCase().trim();
+        const searchTerm = searchRaw.toLowerCase().trim();
+        if (cellStr.includes(searchTerm)) return true;
+        if (searchTerm.endsWith('s') && searchTerm.length > 3) {
+            const singular = searchTerm.slice(0, -1);
+            if (singular.length >= 3 && cellStr.includes(singular)) return true;
+        }
+        return false;
+    }
+
+    function applyFiltersAndSort() {
+        if (!rawDataset.length) {
+            filteredSortedData = [];
+            if (filteredCountSpan) filteredCountSpan.textContent = '0';
+            return [];
+        }
+
+        let result = [...rawDataset];
+
+        for (const col of currentHeaders) {
+            const searchText = columnSearchTexts[col] || '';
+            const selectedSet = columnSelectedValues[col];
+            if (searchText === '' && (!selectedSet || selectedSet.size === 0)) continue;
+
+            result = result.filter(row => {
+                const cellVal = row[col] !== undefined && row[col] !== null ? String(row[col]) : '';
+                if (searchText !== '' && !isHintMatch(cellVal, searchText)) return false;
+                if (selectedSet && selectedSet.size > 0) return selectedSet.has(cellVal);
+                return true;
+            });
+        }
+
+        if (sortConfig.column && currentHeaders.includes(sortConfig.column)) {
+            const col = sortConfig.column;
+            const dir = sortConfig.direction;
+            result.sort((a, b) => {
+                const valA = a[col] !== undefined ? String(a[col]) : '';
+                const valB = b[col] !== undefined ? String(b[col]) : '';
+                const numA = parseFloat(valA);
+                const numB = parseFloat(valB);
+                const isNumA = !isNaN(numA) && isFinite(valA) && valA.trim() !== '';
+                const isNumB = !isNaN(numB) && isFinite(valB) && valB.trim() !== '';
+                if (isNumA && isNumB) return dir === 'asc' ? numA - numB : numB - numA;
+                const comp = valA.localeCompare(valB);
+                return dir === 'asc' ? comp : -comp;
+            });
+        }
+
+        filteredSortedData = result;
+        if (filteredCountSpan) filteredCountSpan.textContent = filteredSortedData.length.toLocaleString();
+        return filteredSortedData;
+    }
+
+    function persistAndRefreshUI() {
+        applyFiltersAndSort();
+        currentPage = 1;
+        renderTable();
+        saveAllPreferences();
+        updateFilterChipsDisplay();
+        updateFilterContainerHighlight();
+        if (currentHeaders.length) renderColumnManager();
+    }
+
+    // ================================================================
+    //  RENDER TABLE
+    // ================================================================
+    function renderTable() {
+        if (!filteredSortedData.length) {
+            tableBody.innerHTML =
+                `<tr><td colspan="100" class="empty-placeholder">📭 No matching records. Adjust column filters.</td></tr>`;
+            document.getElementById('pagination').style.display = 'none';
+            return;
+        }
+
+        const start = (currentPage - 1) * ROWS_PER_PAGE;
+        const end = Math.min(start + ROWS_PER_PAGE, filteredSortedData.length);
+        const pageRows = filteredSortedData.slice(start, end);
+
+        const visibleHeaders = currentHeaders.filter(col => columnVisibility[col] !== false);
+        if (visibleHeaders.length === 0) {
+            tableBody.innerHTML = `<tr><td class="empty-placeholder">⚠️ All columns hidden. Use the column manager.</td></tr>`;
+            document.getElementById('pagination').style.display = 'none';
+            return;
+        }
+
+        let theadHtml = '<tr>';
+        for (const h of visibleHeaders) {
+            const indicator = sortConfig.column === h
+                ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼')
+                : ' ↕️';
+            theadHtml +=
+                `<th data-sort-col="${escapeHtml(h)}"><span class="th-sort">${escapeHtml(h)}<span class="sort-arrow">${indicator}</span></span></th>`;
+        }
+        theadHtml += '</tr>';
+        tableHeader.innerHTML = theadHtml;
+
+        document.querySelectorAll('#tableHeader th').forEach(th => {
+            th.addEventListener('click', () => {
+                const col = th.getAttribute('data-sort-col');
+                if (sortConfig.column === col) sortConfig.direction = sortConfig.direction === 'asc' ? 'desc' : 'asc';
+                else { sortConfig.column = col; sortConfig.direction = 'asc'; }
+                persistAndRefreshUI();
+            });
+        });
+
+        let tbodyHtml = '';
+        for (const row of pageRows) {
+            tbodyHtml += '<tr>';
+            for (const h of visibleHeaders) {
+                const val = row[h] !== undefined && row[h] !== null ? String(row[h]) : '';
+                const display = val.length > 80 ? val.slice(0, 77) + '...' : val;
+                tbodyHtml += `<td title="${escapeHtml(val)}">${escapeHtml(display)}</td>`;
+            }
+            tbodyHtml += '</tr>';
+        }
+        tableBody.innerHTML = tbodyHtml;
+
+        const totalPages = Math.ceil(filteredSortedData.length / ROWS_PER_PAGE);
+        const paginationDiv = document.getElementById('pagination');
+        if (totalPages <= 1) {
+            paginationDiv.style.display = 'none';
+        } else {
+            paginationDiv.style.display = 'flex';
+            pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+            prevPageBtn.disabled = (currentPage === 1);
+            nextPageBtn.disabled = (currentPage === totalPages);
+        }
+    }
+
+    // ================================================================
+    //  FILTER CARDS
+    // ================================================================
+    function rebuildFilterCards() {
+        if (!currentHeaders.length) return;
+        dynamicFilterCards.innerHTML = '';
+
+        for (const col of currentHeaders) {
+            const currentText = columnSearchTexts[col] || '';
+            const uniqueSet = new Set();
+            for (const row of rawDataset) {
+                const v = row[col] !== undefined && row[col] !== null ? String(row[col]) : '(blank)';
+                uniqueSet.add(v);
+            }
+            const selectedCount = columnSelectedValues[col]?.size || 0;
+
+            const card = document.createElement('div');
+            card.className = 'filter-card';
+            card.setAttribute('data-col', col);
+            card.innerHTML = `
+                <label title="${escapeHtml(col)}">${escapeHtml(col.length > 20 ? col.slice(0, 18) + '..' : col)}</label>
+                <input type="text" class="filter-text-input" data-col="${escapeHtml(col)}" value="${escapeHtml(currentText)}" />
+                <div class="filter-stats">
+                    <span>📋 ${uniqueSet.size} unique</span>
+                    <span class="multi-select-trigger" data-col="${escapeHtml(col)}" style="cursor:pointer;color:#2c6e9e;font-weight:500;">
+                        🎯 ${selectedCount > 0 ? `${selectedCount} selected` : 'Select values'}
+                    </span>
+                </div>
+            `;
+            dynamicFilterCards.appendChild(card);
+        }
+
+        attachFilterEvents();
+        updateFilterContainerHighlight();
+    }
+
+    function attachFilterEvents() {
+        document.querySelectorAll('.filter-text-input').forEach(inp => {
+            inp.removeEventListener('input', handleFilterInput);
+            inp.addEventListener('input', handleFilterInput);
+        });
+        document.querySelectorAll('.multi-select-trigger').forEach(tr => {
+            tr.removeEventListener('click', handleMultiSelect);
+            tr.addEventListener('click', handleMultiSelect);
+        });
+    }
+
+    function handleFilterInput(e) {
+        const col = e.target.getAttribute('data-col');
+        columnSearchTexts[col] = e.target.value;
+
+        clearTimeout(filterInputTimer);
+        filterInputTimer = setTimeout(() => {
+            applyFiltersAndSort();
+            currentPage = 1;
+            renderTable();
+            saveAllPreferences();
+            updateFilterChipsDisplay();
+            updateFilterContainerHighlight();
+        }, 250);
+    }
+
+    function handleMultiSelect(e) {
+        const col = e.target.getAttribute('data-col');
+        const uniqueMap = new Map();
+        for (const row of rawDataset) {
+            const val = row[col] !== undefined && row[col] !== null ? String(row[col]) : '(blank)';
+            uniqueMap.set(val, true);
+        }
+        const sorted = Array.from(uniqueMap.keys()).sort();
+        const curSet = columnSelectedValues[col] || new Set();
+        if (window.innerWidth <= 768) openMobileFilterModal(col, sorted, curSet);
+        else openDesktopDropdown(e, col, sorted, curSet);
+    }
+
+    function openDesktopDropdown(e, col, sorted, curSet) {
+        if (activeDropdown) { activeDropdown.remove(); activeDropdown = null; }
+
+        const dropdown = document.createElement('div');
+        dropdown.style.cssText =
+            'position:fixed;background:white;border:1px solid #ccc;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,0.2);min-width:240px;z-index:1000;padding:12px;';
+
+        dropdown.innerHTML = `
+            <div style="font-weight:600;margin-bottom:8px;">Filter ${escapeHtml(col)}</div>
+            <input type="text" id="dropdownSearch" placeholder="Search values..." style="width:100%;padding:8px;border-radius:30px;border:1px solid #ccc;margin-bottom:8px;" />
+            <div id="dropdownList" style="max-height:200px;overflow-y:auto;border-top:1px solid #eee;margin-top:6px;"></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+                <button id="dropdownOk" style="padding:4px 14px;">OK</button>
+                <button id="dropdownClear" style="padding:4px 14px;background:#6c7a89;">Clear</button>
+            </div>
+        `;
+        document.body.appendChild(dropdown);
+
+        const rect = e.target.getBoundingClientRect();
+        let left = rect.left - 60;
+        let top = rect.bottom + 4;
+        const dRect = dropdown.getBoundingClientRect();
+        if (left + dRect.width > window.innerWidth) left = window.innerWidth - dRect.width - 10;
+        if (top + dRect.height > window.innerHeight) top = window.innerHeight - dRect.height - 10;
+        if (left < 10) left = 10;
+        if (top < 10) top = 10;
+        dropdown.style.left = left + 'px';
+        dropdown.style.top = top + 'px';
+
+        const listDiv = dropdown.querySelector('#dropdownList');
+        const searchInput = dropdown.querySelector('#dropdownSearch');
+
+        function renderList(filter = '') {
+            const filtered = sorted.filter(v => filter === '' || v.toLowerCase().includes(filter.toLowerCase()));
+            listDiv.innerHTML = '';
+            for (const val of filtered.slice(0, 500)) {
+                const isChecked = curSet.has(val);
+                const item = document.createElement('div');
+                item.style.cssText = 'display:flex;align-items:center;gap:8px;padding:5px 0;';
+                item.innerHTML =
+                    `<input type="checkbox" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} /> <span style="font-size:12px;">${escapeHtml(val.length > 50 ? val.slice(0, 47) + '...' : val)}</span>`;
+                listDiv.appendChild(item);
+            }
+        }
+        renderList();
+        searchInput.addEventListener('input', (e2) => renderList(e2.target.value));
+
+        dropdown.querySelector('#dropdownOk').addEventListener('click', () => {
+            const newSet = new Set();
+            dropdown.querySelectorAll('#dropdownList input:checked').forEach(cb => newSet.add(cb.value));
+            if (newSet.size) columnSelectedValues[col] = newSet;
+            else delete columnSelectedValues[col];
+            persistAndRefreshUI();
+            rebuildFilterCards();
+            dropdown.remove();
+            activeDropdown = null;
+        });
+
+        dropdown.querySelector('#dropdownClear').addEventListener('click', () => {
+            delete columnSelectedValues[col];
+            persistAndRefreshUI();
+            rebuildFilterCards();
+            dropdown.remove();
+            activeDropdown = null;
+        });
+
+        activeDropdown = dropdown;
+    }
+
+    function openMobileFilterModal(col, sorted, curSet) {
+        if (activeDropdown) { activeDropdown.remove(); activeDropdown = null; }
+
+        const overlay = document.createElement('div');
+        overlay.className = 'mobile-filter-modal-overlay';
+
+        const card = document.createElement('div');
+        card.className = 'mobile-filter-modal-card';
+        card.innerHTML = `
+            <div class="mobile-filter-header">Filter: ${escapeHtml(col)}</div>
+            <div class="mobile-filter-search"><input type="text" id="mobileFilterSearch" placeholder="Search values..." /></div>
+            <div class="mobile-filter-list" id="mobileFilterList"></div>
+            <div class="mobile-filter-buttons">
+                <button id="mobileFilterOkBtn" style="background:#2c6e9e;">Apply</button>
+                <button id="mobileFilterClearBtn" style="background:#6c7a89;">Clear</button>
+            </div>
+        `;
+        overlay.appendChild(card);
+        document.body.appendChild(overlay);
+
+        const listContainer = card.querySelector('#mobileFilterList');
+        const searchInput = card.querySelector('#mobileFilterSearch');
+        const currentChecked = new Set(curSet);
+
+        function renderList(filter = '') {
+            const filtered = sorted.filter(v => filter === '' || v.toLowerCase().includes(filter.toLowerCase()));
+            listContainer.innerHTML = '';
+            for (const val of filtered.slice(0, 500)) {
+                const isChecked = currentChecked.has(val);
+                const item = document.createElement('div');
+                item.className = 'mobile-filter-item';
+                item.innerHTML =
+                    `<input type="checkbox" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} /> <span>${escapeHtml(val.length > 60 ? val.slice(0, 57) + '...' : val)}</span>`;
+                listContainer.appendChild(item);
+            }
+        }
+        renderList();
+        searchInput.addEventListener('input', (e2) => renderList(e2.target.value));
+
+        const closeModal = () => { overlay.remove(); activeDropdown = null; };
+
+        card.querySelector('#mobileFilterOkBtn').addEventListener('click', () => {
+            const newSet = new Set();
+            listContainer.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => newSet.add(cb.value));
+            if (newSet.size) columnSelectedValues[col] = newSet;
+            else delete columnSelectedValues[col];
+            persistAndRefreshUI();
+            rebuildFilterCards();
+            closeModal();
+        });
+
+        card.querySelector('#mobileFilterClearBtn').addEventListener('click', () => {
+            delete columnSelectedValues[col];
+            persistAndRefreshUI();
+            rebuildFilterCards();
+            closeModal();
+        });
+
+        overlay.addEventListener('click', (e2) => { if (e2.target === overlay) closeModal(); });
+        activeDropdown = overlay;
+    }
+
+    // ================================================================
+    //  FILTER CHIPS & HIGHLIGHT
+    // ================================================================
+    function updateFilterChipsDisplay() {
+        const active = [];
+        for (const col of currentHeaders) {
+            const txt = columnSearchTexts[col] || '';
+            const sel = columnSelectedValues[col];
+            if (txt || (sel && sel.size)) {
+                const desc = [];
+                if (txt) desc.push(`hint:"${txt}"`);
+                if (sel && sel.size) desc.push(`${sel.size} values`);
+                active.push({ col, label: desc.join(' + ') });
+            }
+        }
+
+        if (active.length === 0) {
+            activeFilterChips.innerHTML = '<span style="font-size:12px;">✨ No active filters</span>';
+        } else {
+            let html = '<span style="font-size:12px;">🔍 Active filters:</span>';
+            for (const f of active) {
+                html += `
+                    <div class="filter-chip">
+                        ${escapeHtml(f.col)}: ${escapeHtml(f.label)}
+                        <button class="clear-chip" data-col="${escapeHtml(f.col)}">✖</button>
+                    </div>
+                `;
+            }
+            activeFilterChips.innerHTML = html;
+
+            document.querySelectorAll('.clear-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const col = btn.getAttribute('data-col');
+                    delete columnSearchTexts[col];
+                    delete columnSelectedValues[col];
+                    persistAndRefreshUI();
+                    rebuildFilterCards();
+                });
+            });
+        }
+
+        updateFilterContainerHighlight();
+    }
+
+    function updateFilterContainerHighlight() {
+        if (mainFilterContainer) {
+            const anyActive = Object.keys(columnSearchTexts).some(k => columnSearchTexts[k]?.trim()) ||
+                Object.keys(columnSelectedValues).some(k => columnSelectedValues[k]?.size);
+            if (anyActive) mainFilterContainer.classList.add('has-active-filters');
+            else mainFilterContainer.classList.remove('has-active-filters');
+        }
+
+        document.querySelectorAll('.filter-card').forEach(card => {
+            const col = card.getAttribute('data-col');
+            if (col && (columnSearchTexts[col]?.trim() || columnSelectedValues[col]?.size)) {
+                card.classList.add('has-column-filter');
+            } else {
+                card.classList.remove('has-column-filter');
+            }
+        });
+    }
+
+    // ================================================================
+    //  COLUMN MANAGER
+    // ================================================================
+    function renderColumnManager() {
+        if (!currentHeaders.length) return;
+        columnToggleGroup.innerHTML = '';
+
+        for (const col of currentHeaders) {
+            const isVisible = columnVisibility[col] !== false;
+            const btn = document.createElement('button');
+            btn.className = `column-toggle-btn ${isVisible ? 'active-col' : 'hidden-col'}`;
+            btn.textContent = col.length > 20 ? col.slice(0, 18) + '..' : col;
+            btn.title = col;
+            btn.addEventListener('click', () => {
+                columnVisibility[col] = !isVisible;
+                persistAndRefreshUI();
+            });
+            columnToggleGroup.appendChild(btn);
+        }
+    }
+
+    function resetColumnVisibility() {
+        currentHeaders.forEach(col => columnVisibility[col] = true);
+        persistAndRefreshUI();
+        showStatus('All columns visible', 'success');
+    }
+
+    // ================================================================
+    //  EVENT BINDINGS
+    // ================================================================
+    const fileInfoText = f => f ? `📄 ${f.name} · ${(f.size / 1024).toFixed(1)} KB` : '';
+    mainFileInput.addEventListener('change', e => { mainFileInfo.textContent = fileInfoText(e.target.files[0]); });
+    branchFileInput.addEventListener('change', e => { branchFileInfo.textContent = fileInfoText(e.target.files[0]); });
+
+    // Upload two files -> merge -> save to localStorage -> reload
+    uploadBtn.addEventListener('click', async () => {
+        const mainFile = mainFileInput.files[0];
+        const branchFile = branchFileInput.files[0];
+        if (!mainFile) {
+            showStatus('Please select the Main Product file', 'error');
+            return;
+        }
+
+        uploadBtn.disabled = true;
+        progressContainer.style.display = 'block';
+        progressFill.style.width = '0%';
+        progressFill.textContent = '0%';
+
+        try {
+            // STEP 1 — read files
+            batchInfo.textContent = '1/4 Reading the uploaded files...';
+            progressFill.style.width = '10%';
+            progressFill.textContent = '10%';
+
+            const main = await parseFileToObjects(mainFile);
+            if (!main.data.length) throw new Error('Main file has no data rows.');
+
+            let branch = null;
+            if (branchFile) {
+                branch = await parseFileToObjects(branchFile);
+                if (!branch.data.length) throw new Error('Branch file has no data rows.');
+            }
+
+            // STEP 2 — merge
+            batchInfo.textContent = '2/4 Merging the two files...';
+            progressFill.style.width = '40%';
+            progressFill.textContent = '40%';
+
+            let merged;
+            if (branch) {
+                merged = mergeDatasets(main, branch);
+            } else {
+                merged = {
+                    headers: main.headers.slice(),
+                    data: main.data,
+                    stats: { totalMain: main.data.length, totalBranch: 0, matched: 0, branchCols: [], single: true }
+                };
+            }
+            const fileName = branchFile ? `${mainFile.name} + ${branchFile.name}` : mainFile.name;
+            const mergeMsg = merged.stats.single
+                ? `${merged.data.length.toLocaleString()} rows · ${merged.headers.length} columns`
+                : `${merged.data.length.toLocaleString()} rows · ${merged.headers.length} columns · matched ${merged.stats.matched}/${merged.stats.totalMain} SKUs`;
+
+            // STEP 3 — save to localStorage
+            batchInfo.textContent = '3/4 Saving to local storage...';
+            progressFill.style.width = '70%';
+            progressFill.textContent = '70%';
+
+            const startTime = Date.now();
+            const stats = saveMergedToLocalStorage(merged, fileName);
+            const elapsed = Math.max((Date.now() - startTime) / 1000, 0.001);
+            uploadSpeedElem.textContent = Math.round(merged.data.length / elapsed).toLocaleString();
+            batchProgressElem.textContent = '1/1';
+
+            // STEP 4 — reload from localStorage
+            batchInfo.textContent = '4/4 Loading the saved data back...';
+            progressFill.style.width = '90%';
+            progressFill.textContent = '90%';
+
+            const ok = await loadLatestData();
+            if (!ok) throw new Error('Saved, but loading it back failed. Click "Refresh from Local Storage".');
+            if (rawDataset.length !== merged.data.length) {
+                throw new Error(`Saved ${merged.data.length} rows but loaded ${rawDataset.length}. Please try again.`);
+            }
+
+            progressFill.style.width = '100%';
+            progressFill.textContent = '100%';
+
+            showStatus(
+                `✅ Saved to local storage and loaded (${mergeMsg} · ${(stats.bytes / 1024).toFixed(1)} KB).`,
+                'success', true
+            );
+        } catch (err) {
+            console.error(err);
+            showStatus('❌ ' + err.message, 'error', true);
+            progressFill.style.width = '0%';
+            progressFill.textContent = '0%';
+        } finally {
+            uploadBtn.disabled = false;
+            setTimeout(() => {
+                progressContainer.style.display = 'none';
+                progressFill.style.width = '0%';
+                progressFill.textContent = '0%';
+                batchInfo.textContent = '';
+            }, 3000);
+        }
+    });
+
+    // Delete saved dataset from localStorage
+    deleteBtn.addEventListener('click', async () => {
+        if (!confirm('Delete the saved dataset from local storage?\n\nThis cannot be undone.')) return;
+
+        await withSpinner((async () => {
+            localStorage.removeItem(STORAGE_DATA_KEY);
+            await new Promise(r => setTimeout(r, 50));
+        })(), 'Deleting...');
+
+        currentMetadata = null;
+        clearEmptyView('🗑️ Saved dataset deleted. Upload the files again to get started.');
+        showStatus('Saved dataset removed', 'success');
+
+        localStorage.removeItem(STORAGE_KEYS.FILTER_TEXTS);
+        localStorage.removeItem(STORAGE_KEYS.FILTER_SELECTED);
+        localStorage.removeItem(STORAGE_KEYS.SORT_COL);
+        localStorage.removeItem(STORAGE_KEYS.SORT_DIR);
+        localStorage.removeItem(STORAGE_KEYS.COLUMN_VISIBILITY);
+    });
+
+    // ----- Export to Excel (.xlsx download) -----
+    async function exportToExcel(filteredOnly) {
+        const rows = filteredOnly ? filteredSortedData : rawDataset;
+        if (!rawDataset.length || !currentHeaders.length) {
+            showStatus('No data to export. Load or upload a dataset first.', 'error');
+            return;
+        }
+        if (!rows.length) {
+            showStatus('No rows match the current filters, nothing to export.', 'error');
+            return;
+        }
+        if (typeof XLSX === 'undefined') {
+            showStatus('Excel library failed to load. Check your internet connection and reload the page.', 'error');
+            return;
+        }
+
+        showGlobalSpinner('Preparing Excel file...');
+        await new Promise(r => setTimeout(r, 50));
+        try {
+            const orig = currentMetadata && Array.isArray(currentMetadata.originalHeaders)
+                && currentMetadata.originalHeaders.length === currentHeaders.length
+                ? currentMetadata.originalHeaders
+                : currentHeaders;
+
+            const aoa = [orig.map(h => String(h))];
+            for (const row of rows) {
+                aoa.push(currentHeaders.map(h => {
+                    const v = row[h];
+                    return v === undefined || v === null ? '' : v;
+                }));
+            }
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!cols'] = orig.map(h => ({ wch: Math.min(Math.max(String(h).length + 2, 10), 40) }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Products');
+
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+            const fileName = `products_${filteredOnly ? 'filtered' : 'all'}_${stamp}.xlsx`;
+
+            XLSX.writeFile(wb, fileName);
+            showStatus(`✅ Exported ${rows.length.toLocaleString()} rows to ${escapeHtml(fileName)}`, 'success');
+        } catch (err) {
+            console.error(err);
+            showStatus('❌ Export failed: ' + err.message, 'error');
+        } finally {
+            hideGlobalSpinner();
+        }
+    }
+
+    $('exportAllBtn').addEventListener('click', () => exportToExcel(false));
+    $('exportFilteredBtn').addEventListener('click', () => exportToExcel(true));
+
+    // Load / Refresh
+    loadBtn.addEventListener('click', () => loadLatestData());
+
+    // Apply / Reset filters
+    applyAllFiltersBtn?.addEventListener('click', () => persistAndRefreshUI());
+    resetAllFiltersBtn?.addEventListener('click', () => {
+        columnSearchTexts = {};
+        columnSelectedValues = {};
+        sortConfig = { column: null, direction: 'asc' };
+        persistAndRefreshUI();
+        rebuildFilterCards();
+        showStatus('All filters reset', 'info');
+    });
+
+    // Reset column visibility
+    resetColumnVisibilityBtn?.addEventListener('click', resetColumnVisibility);
+
+    // Pagination
+    prevPageBtn?.addEventListener('click', () => {
+        if (currentPage > 1) { currentPage--; renderTable(); }
+    });
+    nextPageBtn?.addEventListener('click', () => {
+        const total = Math.ceil(filteredSortedData.length / ROWS_PER_PAGE);
+        if (currentPage < total) { currentPage++; renderTable(); }
+    });
+
+    // ================================================================
+    //  INITIALIZATION — auto-load on page open
+    // ================================================================
+    (function initOnLoad() {
+        // Clean up any stale session keys left over from the previous
+        // (login-based) version of this page.
+        try {
+            localStorage.removeItem('csv_user_session');
+            localStorage.removeItem('csv_admin_session');
+        } catch (_) { /* ignore */ }
+
+        loadLatestData();
+    })();
+</script>
 
 </body>
 </html>
