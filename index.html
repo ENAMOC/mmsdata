@@ -5,76 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover" />
 <title>Local Dataset | Upload 2 Files, Merge &amp; View</title>
 
-<!-- ===== STYLES ===== -->
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        background-color: #f0f2f5;
-        width: 100%;
-        overflow-x: auto;
-    }
-
-    /* ----- DASHBOARD CONTAINER ----- */
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; width: 100%; overflow-x: auto; }
     .dashboard-main-container { display: block; width: 100%; }
-
-    /* ----- UPLOAD CONTAINER ----- */
-    .upload-container {
-        background: white; padding: 20px 24px; margin-bottom: 24px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08); width: 100%;
-    }
-    .header-info {
-        display: flex; justify-content: space-between; align-items: center;
-        flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
-        padding-bottom: 12px; border-bottom: 2px solid #e9edf2;
-    }
+    .upload-container { background: white; padding: 20px 24px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); width: 100%; }
+    .header-info { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #e9edf2; }
     .title-section h2 { margin: 0; font-size: 1.5rem; }
-    .single-dataset-badge {
-        background: #e8f0fe; padding: 4px 12px; border-radius: 30px;
-        font-size: 11px; color: #1e466e; display: inline-flex;
-        align-items: center; gap: 6px; margin-left: 12px;
-    }
-    .last-updated-section {
-        background: #e8f0fe; padding: 8px 16px; border-radius: 40px;
-        display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px;
-    }
+    .single-dataset-badge { background: #e8f0fe; padding: 4px 12px; border-radius: 30px; font-size: 11px; color: #1e466e; display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; }
+    .last-updated-section { background: #e8f0fe; padding: 8px 16px; border-radius: 40px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; }
     .last-updated-label { font-weight: 600; color: #1e466e; }
     .last-updated-value { color: #2c6e9e; font-weight: 500; font-family: monospace; font-size: 13px; }
-    .refresh-indicator {
-        display: inline-flex; align-items: center; gap: 4px;
-        background: #dff0e4; padding: 4px 10px; border-radius: 30px;
-        font-size: 11px; color: #1f6e43;
-    }
-
-    /* ----- ADMIN SECTION ----- */
+    .refresh-indicator { display: inline-flex; align-items: center; gap: 4px; background: #dff0e4; padding: 4px 10px; border-radius: 30px; font-size: 11px; color: #1f6e43; }
     .stats-grid { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
-    .stat-card {
-        flex: 1; background: linear-gradient(135deg, #f6f9fc 0%, #eef2f7 100%);
-        padding: 16px; border-radius: 20px; text-align: center;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.05); min-width: 120px;
-    }
+    .stat-card { flex: 1; background: linear-gradient(135deg, #f6f9fc 0%, #eef2f7 100%); padding: 16px; border-radius: 20px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05); min-width: 120px; }
     .stat-value { font-size: 32px; font-weight: 800; color: #1e466e; line-height: 1.2; }
     .stat-label { font-size: 13px; color: #4a627a; margin-top: 6px; font-weight: 500; }
-
-    .how-it-works {
-        background: #f0f9ff; padding: 14px 18px; border-radius: 16px; margin-bottom: 16px;
-        border: 1px solid #bae6fd; font-size: 13px; color: #1f3b4c; line-height: 1.7;
-    }
+    .how-it-works { background: #f0f9ff; padding: 14px 18px; border-radius: 16px; margin-bottom: 16px; border: 1px solid #bae6fd; font-size: 13px; color: #1f3b4c; line-height: 1.7; }
     .how-it-works ol { padding-left: 20px; margin-top: 4px; }
     .file-block { margin-bottom: 14px; }
     .file-block label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 13px; color: #1f3b4c; }
     .file-block .file-info { font-size: 12px; color: #4a627a; margin-top: 4px; }
-
     .action-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0 12px; }
-    input[type="file"] {
-        padding: 8px 12px; border: 1px solid #ccc; border-radius: 40px;
-        background: #fafafa; width: 100%;
-    }
-    button {
-        background-color: #2c6e9e; color: white; padding: 8px 18px;
-        border: none; border-radius: 40px; cursor: pointer; font-weight: 600;
-        transition: 0.2s; font-size: 13px; white-space: nowrap;
-    }
+    input[type="file"] { padding: 8px 12px; border: 1px solid #ccc; border-radius: 40px; background: #fafafa; width: 100%; }
+    button { background-color: #2c6e9e; color: white; padding: 8px 18px; border: none; border-radius: 40px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 13px; white-space: nowrap; }
     button:hover:not(:disabled) { background-color: #1e4e72; transform: scale(1.02); }
     button:disabled { background-color: #b0c4de; cursor: not-allowed; transform: none; }
     .load-btn { background-color: #2c6e9e; }
@@ -82,189 +36,74 @@
     .delete-btn:hover:not(:disabled) { background-color: #a2341e; }
     .export-btn { background-color: #1f7a4d; }
     .export-btn:hover:not(:disabled) { background-color: #155c39; }
-
     .progress-container { margin: 18px 0; display: none; }
     .progress-bar { width: 100%; height: 28px; background-color: #e9ecef; border-radius: 30px; overflow: hidden; }
-    .progress-fill {
-        height: 100%; background-color: #2b8c4e; transition: width 0.25s ease;
-        display: flex; align-items: center; justify-content: center;
-        color: white; font-weight: bold; font-size: 13px;
-    }
+    .progress-fill { height: 100%; background-color: #2b8c4e; transition: width 0.25s ease; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 13px; }
     .batch-info { font-size: 12px; margin-top: 6px; color: #2c5a7a; }
-
     .status { margin: 12px 0; padding: 12px 16px; border-radius: 40px; font-size: 14px; }
     .success { background: #dff0e4; color: #1f6e43; border-left: 5px solid #2b8c4e; }
     .error { background: #ffe6e5; color: #bc3f2e; border-left: 5px solid #c7452c; }
     .info { background: #e3f0fa; color: #1e6a9f; border-left: 5px solid #2c6e9e; }
-
-    /* ----- FILTER PANEL ----- */
-    .filter-panel-container {
-        background: white; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        overflow: hidden; width: 100%; border-radius: 12px; transition: all 0.2s ease;
-    }
+    .filter-panel-container { background: white; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; width: 100%; border-radius: 12px; transition: all 0.2s ease; }
     .filter-panel-container.has-active-filters { background: #e8f5e9; border-left: 4px solid #2e7d32; }
-    .filter-header {
-        background: #eef2fc; padding: 12px 20px; display: flex; justify-content: space-between;
-        align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #dce5f0;
-    }
-    .filter-header h3 {
-        margin: 0; font-size: 14px; font-weight: 600; color: #1e466e;
-        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-    .hint-badge {
-        background: #d4e3fd; padding: 2px 10px; border-radius: 30px;
-        font-size: 11px; font-weight: normal; color: #1a4972;
-    }
+    .filter-header { background: #eef2fc; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #dce5f0; }
+    .filter-header h3 { margin: 0; font-size: 14px; font-weight: 600; color: #1e466e; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hint-badge { background: #d4e3fd; padding: 2px 10px; border-radius: 30px; font-size: 11px; font-weight: normal; color: #1a4972; }
     .filter-actions { display: flex; gap: 10px; }
-    .columns-filter-grid {
-        padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 16px;
-        max-height: 320px; overflow-y: auto; background: #ffffff; scrollbar-width: thin;
-    }
+    .columns-filter-grid { padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 16px; max-height: 320px; overflow-y: auto; background: #ffffff; scrollbar-width: thin; }
     .columns-filter-grid::-webkit-scrollbar { width: 8px; }
     .columns-filter-grid::-webkit-scrollbar-track { background: #eef2f5; border-radius: 10px; }
     .columns-filter-grid::-webkit-scrollbar-thumb { background: #bdc4d0; border-radius: 10px; }
-    .filter-card {
-        flex: 1 1 200px; min-width: 180px; background: #fafcff; border: 1px solid #e2e8f0;
-        border-radius: 16px; padding: 10px 12px; transition: all 0.2s ease;
-    }
-    .filter-card.has-column-filter {
-        background: #d9f0da; border-color: #81c784; box-shadow: 0 2px 6px rgba(46,125,50,0.15);
-    }
-    .filter-card label {
-        font-size: 12px; font-weight: 700; color: #2c5a7a; display: block;
-        margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .filter-card input {
-        width: 100%; padding: 8px 12px; border-radius: 30px; border: 1px solid #cbd5e1;
-        font-size: 12px; background: white; margin-bottom: 8px;
-    }
-    .filter-stats {
-        font-size: 10px; color: #5f7f9e; margin-top: 4px;
-        display: flex; justify-content: space-between;
-    }
-    .active-chips {
-        padding: 8px 20px 12px 20px; display: flex; flex-wrap: wrap; gap: 8px;
-        background: #f8fafd; border-top: 1px solid #e9edf2; font-size: 12px;
-    }
-    .filter-chip {
-        background: #e9f0f9; padding: 4px 12px; border-radius: 40px;
-        display: inline-flex; align-items: center; gap: 8px; font-size: 11px;
-    }
-    .clear-chip {
-        cursor: pointer; font-weight: bold; background: none; border: none;
-        color: #b91c1c; padding: 0 4px; font-size: 14px;
-    }
-
-    /* ----- COLUMN MANAGER ----- */
-    .column-manager {
-        background: white; padding: 10px 20px; border-bottom: 1px solid #e9edf2;
-        display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px;
-    }
-    .column-manager-label {
-        font-weight: 600; color: #1e466e; background: #eef2fc;
-        padding: 4px 12px; border-radius: 30px;
-    }
+    .filter-card { flex: 1 1 200px; min-width: 180px; background: #fafcff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 10px 12px; transition: all 0.2s ease; }
+    .filter-card.has-column-filter { background: #d9f0da; border-color: #81c784; box-shadow: 0 2px 6px rgba(46,125,50,0.15); }
+    .filter-card label { font-size: 12px; font-weight: 700; color: #2c5a7a; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .filter-card input { width: 100%; padding: 8px 12px; border-radius: 30px; border: 1px solid #cbd5e1; font-size: 12px; background: white; margin-bottom: 8px; }
+    .filter-stats { font-size: 10px; color: #5f7f9e; margin-top: 4px; display: flex; justify-content: space-between; }
+    .active-chips { padding: 8px 20px 12px 20px; display: flex; flex-wrap: wrap; gap: 8px; background: #f8fafd; border-top: 1px solid #e9edf2; font-size: 12px; }
+    .filter-chip { background: #e9f0f9; padding: 4px 12px; border-radius: 40px; display: inline-flex; align-items: center; gap: 8px; font-size: 11px; }
+    .clear-chip { cursor: pointer; font-weight: bold; background: none; border: none; color: #b91c1c; padding: 0 4px; font-size: 14px; }
+    .column-manager { background: white; padding: 10px 20px; border-bottom: 1px solid #e9edf2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px; }
+    .column-manager-label { font-weight: 600; color: #1e466e; background: #eef2fc; padding: 4px 12px; border-radius: 30px; }
     .column-toggle-group { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
-    .column-toggle-btn {
-        background: #f0f2f5; color: #1f3b4c; padding: 4px 12px; border-radius: 30px;
-        font-size: 11px; font-weight: 500; cursor: pointer;
-        border: 1px solid #d0d9e8; transition: 0.1s;
-    }
-    .column-toggle-btn.hidden-col {
-        background: #e2e8f0; color: #6c86a0; text-decoration: line-through; opacity: 0.7;
-    }
+    .column-toggle-btn { background: #f0f2f5; color: #1f3b4c; padding: 4px 12px; border-radius: 30px; font-size: 11px; font-weight: 500; cursor: pointer; border: 1px solid #d0d9e8; transition: 0.1s; }
+    .column-toggle-btn.hidden-col { background: #e2e8f0; color: #6c86a0; text-decoration: line-through; opacity: 0.7; }
     .column-toggle-btn.active-col { background: #2c6e9e; color: white; border-color: #2c6e9e; }
     .reset-columns-btn { background: #6c7a89; padding: 4px 14px; font-size: 11px; }
-
-    /* ----- TABLE ----- */
-    .excel-table-container {
-        background: white; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-        width: 100%; border-radius: 12px; transition: opacity 0.2s ease;
-    }
+    .excel-table-container { background: white; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.08); width: 100%; border-radius: 12px; transition: opacity 0.2s ease; }
     .table-wrapper { overflow-x: auto; max-height: 520px; overflow-y: auto; width: 100%; }
-    .data-table {
-        width: 100%; border-collapse: collapse; font-size: 13px;
-        font-family: 'Segoe UI', system-ui; min-width: 100%;
-    }
-    .data-table th {
-        background: #1f3b4c; color: white; padding: 12px 10px; position: sticky;
-        top: 0; z-index: 10; font-weight: 600; white-space: nowrap; cursor: pointer;
-    }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: 'Segoe UI', system-ui; min-width: 100%; }
+    .data-table th { background: #1f3b4c; color: white; padding: 12px 10px; position: sticky; top: 0; z-index: 10; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .data-table th:hover { background: #2c4e66; }
     .th-sort { display: inline-flex; align-items: center; gap: 6px; }
     .sort-arrow { font-size: 11px; opacity: 0.7; }
     .data-table td { border-bottom: 1px solid #e9edf2; padding: 10px 10px; white-space: nowrap; }
     .data-table tr:hover td { background-color: #f8fafd; }
     .empty-placeholder { text-align: center; padding: 50px; color: #6c86a0; }
-
-    /* ----- PAGINATION ----- */
-    .pagination {
-        display: flex; justify-content: center; gap: 12px; padding: 18px;
-        background: white; border-top: 1px solid #e2e8f0;
-    }
-
-    /* ----- SPINNER ----- */
-    .global-spinner-overlay {
-        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0,0,0,0.4); backdrop-filter: blur(3px);
-        display: flex; align-items: center; justify-content: center; z-index: 3000;
-    }
-    .spinner-card {
-        background: white; border-radius: 32px; padding: 28px 38px; text-align: center;
-        box-shadow: 0 20px 35px rgba(0,0,0,0.25); display: flex;
-        flex-direction: column; align-items: center; gap: 18px;
-    }
-    .spinner {
-        width: 52px; height: 52px; border: 5px solid #e9edf2; border-top: 5px solid #2c6e9e;
-        border-radius: 50%; animation: spin 0.8s linear infinite;
-    }
+    .pagination { display: flex; justify-content: center; gap: 12px; padding: 18px; background: white; border-top: 1px solid #e2e8f0; }
+    .global-spinner-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; z-index: 3000; }
+    .spinner-card { background: white; border-radius: 32px; padding: 28px 38px; text-align: center; box-shadow: 0 20px 35px rgba(0,0,0,0.25); display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .spinner { width: 52px; height: 52px; border: 5px solid #e9edf2; border-top: 5px solid #2c6e9e; border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     .spinner-text { font-size: 15px; font-weight: 600; color: #1e466e; }
-
-    /* ----- MOBILE FILTER MODAL ----- */
-    .mobile-filter-modal-overlay {
-        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
-        display: flex; align-items: center; justify-content: center; z-index: 10001;
-    }
-    .mobile-filter-modal-card {
-        background: white; border-radius: 32px; width: 90%; max-width: 360px;
-        max-height: 85vh; display: flex; flex-direction: column;
-        box-shadow: 0 25px 40px rgba(0,0,0,0.3); animation: fadeScale 0.2s ease;
-    }
+    .mobile-filter-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 10001; }
+    .mobile-filter-modal-card { background: white; border-radius: 32px; width: 90%; max-width: 360px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 25px 40px rgba(0,0,0,0.3); animation: fadeScale 0.2s ease; }
     @keyframes fadeScale { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-    .mobile-filter-header {
-        padding: 20px 20px 12px; font-weight: 700; font-size: 18px;
-        border-bottom: 1px solid #eef2f5; color: #1e466e;
-    }
+    .mobile-filter-header { padding: 20px 20px 12px; font-weight: 700; font-size: 18px; border-bottom: 1px solid #eef2f5; color: #1e466e; }
     .mobile-filter-search { padding: 12px 20px; border-bottom: 1px solid #eef2f5; }
-    .mobile-filter-search input {
-        width: 100%; padding: 12px 16px; border-radius: 40px;
-        border: 1px solid #cbd5e1; font-size: 14px;
-    }
+    .mobile-filter-search input { width: 100%; padding: 12px 16px; border-radius: 40px; border: 1px solid #cbd5e1; font-size: 14px; }
     .mobile-filter-list { flex: 1; overflow-y: auto; padding: 12px 20px; max-height: 50vh; }
-    .mobile-filter-item {
-        display: flex; align-items: center; gap: 12px; padding: 10px 0;
-        border-bottom: 1px solid #f0f2f5;
-    }
+    .mobile-filter-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f2f5; }
     .mobile-filter-item input { width: 20px; height: 20px; }
     .mobile-filter-item span { font-size: 14px; color: #1f3b4c; word-break: break-word; }
-    .mobile-filter-buttons {
-        padding: 16px 20px 24px; display: flex; gap: 12px; border-top: 1px solid #eef2f5;
-    }
+    .mobile-filter-buttons { padding: 16px 20px 24px; display: flex; gap: 12px; border-top: 1px solid #eef2f5; }
     .mobile-filter-buttons button { flex: 1; padding: 12px; font-size: 14px; }
-
-    /* ----- RESPONSIVE ----- */
     @media (max-width: 768px) {
-        .filter-card { min-width: 140px; }
-        .stat-value { font-size: 24px; }
+        .filter-card { min-width: 140px; } .stat-value { font-size: 24px; }
         .data-table th, .data-table td { padding: 8px 6px; font-size: 11px; }
         .last-updated-section { font-size: 10px; padding: 4px 12px; }
         .spinner-card { padding: 20px 28px; }
         .filter-header { flex-direction: column; align-items: stretch; }
-        .filter-actions { justify-content: stretch; }
-        .filter-actions button { flex: 1; text-align: center; }
+        .filter-actions { justify-content: stretch; } .filter-actions button { flex: 1; text-align: center; }
         .columns-filter-grid { padding: 12px; gap: 12px; max-height: 360px; }
         .filter-card { flex: 1 1 100%; min-width: auto; }
         .filter-card input { font-size: 14px; padding: 10px 14px; }
@@ -276,8 +115,7 @@
         .filter-chip { font-size: 12px; padding: 6px 12px; }
     }
     @media (max-width: 480px) {
-        .filter-header h3 { font-size: 13px; }
-        .hint-badge { font-size: 9px; }
+        .filter-header h3 { font-size: 13px; } .hint-badge { font-size: 9px; }
         .columns-filter-grid { max-height: 400px; }
         .filter-card { padding: 8px 10px; }
         .filter-card label { font-size: 11px; white-space: normal; word-break: break-word; }
@@ -287,20 +125,13 @@
     }
 </style>
 
-<!-- ===== SHEETJS (Excel) ===== -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-
-<!-- ===== PAPAPARSE (CSV streaming) ===== -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 </head>
 <body>
 
-<!-- ============================================================ -->
-<!--  DASHBOARD                                                   -->
-<!-- ============================================================ -->
 <div id="dashboardMainContainer" class="dashboard-main-container">
 
-    <!-- ---- UPLOAD CONTAINER ---- -->
     <div class="upload-container">
         <div class="header-info">
             <div class="title-section">
@@ -313,7 +144,6 @@
             </div>
         </div>
 
-        <!-- Admin-free section (always visible) -->
         <div id="adminSection">
             <div class="stats-grid">
                 <div class="stat-card"><div class="stat-value" id="totalRows">0</div><div class="stat-label">Total Rows</div></div>
@@ -327,7 +157,7 @@
                 <ol>
                     <li>Choose the <b>Main Product file</b> (.csv / .xlsx / .xls).</li>
                     <li><i>(Optional)</i> Choose the <b>Branch Stock file</b> (SKU + 1001, 1002, 1006, 1007, 1008, 1010, 1011).</li>
-                    <li>Click <b>Upload, Merge &amp; Load</b>. The two files are merged by SKU and saved into <b>your browser's local storage</b>.</li>
+                    <li>Click <b>Upload, Merge &amp; Load</b>. Files are merged by SKU and saved into <b>IndexedDB</b> (browser database, supports very large files).</li>
                     <li>The saved data reloads automatically on page open — no re-upload needed.</li>
                 </ol>
             </div>
@@ -345,7 +175,7 @@
 
             <div class="action-bar">
                 <button id="uploadBtn">📤 Upload, Merge &amp; Load</button>
-                <button id="loadBtn" class="load-btn">🔄 Refresh from Local Storage</button>
+                <button id="loadBtn" class="load-btn">🔄 Refresh from IndexedDB</button>
                 <button id="exportAllBtn" class="export-btn">📥 Export All to Excel</button>
                 <button id="exportFilteredBtn" class="export-btn">📥 Export Filtered to Excel</button>
                 <button id="deleteBtn" class="delete-btn">🗑️ Delete All Data</button>
@@ -360,7 +190,6 @@
         </div>
     </div>
 
-    <!-- ---- FILTER PANEL ---- -->
     <div id="filterPanelArea" style="display:none;">
         <div class="filter-panel-container" id="mainFilterContainer">
             <div class="filter-header">
@@ -375,7 +204,6 @@
         </div>
     </div>
 
-    <!-- ---- COLUMN MANAGER ---- -->
     <div id="columnManagerArea" style="display:none;">
         <div class="column-manager">
             <span class="column-manager-label">👁️ Show/Hide Columns</span>
@@ -384,7 +212,6 @@
         </div>
     </div>
 
-    <!-- ---- TABLE ---- -->
     <div class="excel-table-container" id="excelTableContainer" style="display:none;">
         <div class="table-wrapper">
             <table class="data-table" id="dataTable">
@@ -401,15 +228,16 @@
 
 </div>
 
-<!-- ============================================================ -->
-<!--  JAVASCRIPT                                                  -->
-<!-- ============================================================ -->
 <script>
-    // ================================================================
-    //  CONSTANTS
-    // ================================================================
-    const BRANCH_CODES  = ["1001", "1002", "1006", "1007", "1008", "1010", "1011"];
-    const STORAGE_DATA_KEY = 'csv_dataset_current'; // single dataset slot
+    /* ================================================================
+     *  CONSTANTS
+     * ================================================================ */
+    const BRANCH_CODES     = ["1001", "1002", "1006", "1007", "1008", "1010", "1011"];
+    const IDB_NAME         = 'secure_dataset_db';
+    const IDB_VERSION      = 1;
+    const IDB_STORE        = 'datasets';
+    const IDB_KEY          = 'current';
+    const LEGACY_LS_KEY    = 'csv_dataset_current';   // used by previous version
 
     const STORAGE_KEYS = {
         FILTER_TEXTS:      'csv_persist_filter_texts',
@@ -419,9 +247,9 @@
         COLUMN_VISIBILITY: 'csv_persist_column_visibility'
     };
 
-    // ================================================================
-    //  STATE
-    // ================================================================
+    /* ================================================================
+     *  STATE
+     * ================================================================ */
     let rawDataset = [];
     let currentHeaders = [];
     let filteredSortedData = [];
@@ -438,9 +266,9 @@
     let activeDropdown = null;
     let filterInputTimer = null;
 
-    // ================================================================
-    //  DOM REFS
-    // ================================================================
+    /* ================================================================
+     *  DOM REFS
+     * ================================================================ */
     const $ = (id) => document.getElementById(id);
 
     const mainFileInput    = $('mainFile');
@@ -475,32 +303,77 @@
     const nextPageBtn      = $('nextPage');
     const pageInfo         = $('pageInfo');
 
-    // ================================================================
-    //  UTILITIES
-    // ================================================================
+    /* ================================================================
+     *  IndexedDB WRAPPER
+     * ================================================================ */
+    let _dbPromise = null;
+    function openDB() {
+        if (_dbPromise) return _dbPromise;
+        _dbPromise = new Promise((resolve, reject) => {
+            if (!window.indexedDB) {
+                reject(new Error('IndexedDB is not supported in this browser.'));
+                return;
+            }
+            const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+            req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror   = () => reject(req.error || new Error('Failed to open IndexedDB'));
+        });
+        return _dbPromise;
+    }
+
+    async function idbPut(key, value) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(value, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror    = () => reject(tx.error || new Error('IndexedDB write failed'));
+            tx.onabort    = () => reject(tx.error || new Error('IndexedDB write aborted'));
+        });
+    }
+
+    async function idbGet(key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror   = () => reject(req.error || new Error('IndexedDB read failed'));
+        });
+    }
+
+    async function idbDelete(key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror    = () => reject(tx.error || new Error('IndexedDB delete failed'));
+        });
+    }
+
+    /* Yield to the event loop so the UI can breathe during long loops. */
+    function yieldToUI(ms = 0) { return new Promise(r => setTimeout(r, ms)); }
+
+    /* ================================================================
+     *  UTILITIES
+     * ================================================================ */
     function escapeHtml(str) {
         if (!str && str !== 0) return '';
-        return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-
-    function formatTimestamp(timestamp) {
-        if (!timestamp) return '—';
+    function formatTimestamp(ts) {
+        if (!ts) return '—';
         try {
-            const d = new Date(timestamp);
-            return d.toLocaleString('en-US', {
-                year: 'numeric', month: 'short', day: 'numeric',
-                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
-            });
-        } catch (_) {
-            return String(timestamp);
-        }
+            const d = new Date(typeof ts === 'number' ? ts : Date.parse(ts));
+            return d.toLocaleString('en-US', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true });
+        } catch (_) { return String(ts); }
     }
-
     function tsOf(v) {
         if (typeof v === 'number') return v;
         const n = Number(v);
@@ -508,7 +381,6 @@
         const p = Date.parse(v);
         return isNaN(p) ? 0 : p;
     }
-
     function updateLastUpdatedDisplay(meta) {
         if (meta && meta.timestamp) {
             lastUpdatedTimeSpan.innerHTML =
@@ -524,38 +396,30 @@
         statusDiv.innerHTML = msg;
         statusDiv.className = `status ${type}`;
         clearTimeout(statusTimer);
-        if (!sticky) {
-            statusTimer = setTimeout(() => {
-                if (statusDiv.innerHTML === msg) statusDiv.innerHTML = '';
-            }, 6000);
-        }
+        if (!sticky) statusTimer = setTimeout(() => { if (statusDiv.innerHTML === msg) statusDiv.innerHTML = ''; }, 6000);
     }
 
-    // ----- SPINNER -----
-    function showGlobalSpinner(message = 'Loading data...') {
+    function showGlobalSpinner(message = 'Loading...') {
         if (activeSpinner) hideGlobalSpinner();
-        const overlay = document.createElement('div');
-        overlay.className = 'global-spinner-overlay';
-        overlay.innerHTML = `
-            <div class="spinner-card">
-                <div class="spinner"></div>
-                <div class="spinner-text">${escapeHtml(message)}</div>
-            </div>
-        `;
-        document.body.appendChild(overlay);
-        activeSpinner = overlay;
+        const el = document.createElement('div');
+        el.className = 'global-spinner-overlay';
+        el.innerHTML = `<div class="spinner-card"><div class="spinner"></div><div class="spinner-text">${escapeHtml(message)}</div></div>`;
+        document.body.appendChild(el);
+        activeSpinner = el;
     }
-    function hideGlobalSpinner() {
-        if (activeSpinner) { activeSpinner.remove(); activeSpinner = null; }
-    }
-    function withSpinner(promise, message = 'Processing...') {
-        showGlobalSpinner(message);
-        return promise.finally(() => hideGlobalSpinner());
+    function hideGlobalSpinner() { if (activeSpinner) { activeSpinner.remove(); activeSpinner = null; } }
+    function withSpinner(p, msg) { showGlobalSpinner(msg); return p.finally(() => hideGlobalSpinner()); }
+
+    function setProgress(pct, label) {
+        progressContainer.style.display = 'block';
+        progressFill.style.width = pct + '%';
+        progressFill.textContent = Math.round(pct) + '%';
+        if (label) batchInfo.textContent = label;
     }
 
-    // ================================================================
-    //  LOCAL PREFERENCES
-    // ================================================================
+    /* ================================================================
+     *  LOCAL PREFERENCES (filters, sort, column visibility)
+     * ================================================================ */
     function saveAllPreferences() {
         try {
             localStorage.setItem(STORAGE_KEYS.FILTER_TEXTS, JSON.stringify(columnSearchTexts));
@@ -569,71 +433,47 @@
             localStorage.setItem(STORAGE_KEYS.COLUMN_VISIBILITY, JSON.stringify(columnVisibility));
         } catch (_) { /* ignore */ }
     }
-
     function loadPreferencesIntoState() {
         try {
-            columnSearchTexts = {};
-            columnSelectedValues = {};
-            columnVisibility = {};
-
+            columnSearchTexts = {}; columnSelectedValues = {}; columnVisibility = {};
             const texts = localStorage.getItem(STORAGE_KEYS.FILTER_TEXTS);
-            if (texts) {
-                const p = JSON.parse(texts);
-                for (const h of currentHeaders) if (p[h]) columnSearchTexts[h] = p[h];
-            }
+            if (texts) { const p = JSON.parse(texts); for (const h of currentHeaders) if (p[h]) columnSearchTexts[h] = p[h]; }
             const sel = localStorage.getItem(STORAGE_KEYS.FILTER_SELECTED);
-            if (sel) {
-                const p = JSON.parse(sel);
-                for (const h of currentHeaders) {
-                    if (p[h] && Array.isArray(p[h])) columnSelectedValues[h] = new Set(p[h]);
-                }
-            }
+            if (sel) { const p = JSON.parse(sel); for (const h of currentHeaders) if (p[h] && Array.isArray(p[h])) columnSelectedValues[h] = new Set(p[h]); }
             const sc = localStorage.getItem(STORAGE_KEYS.SORT_COL);
             const sd = localStorage.getItem(STORAGE_KEYS.SORT_DIR);
-            if (sc && currentHeaders.includes(sc)) {
-                sortConfig = { column: sc, direction: (sd === 'asc' || sd === 'desc') ? sd : 'asc' };
-            } else {
-                sortConfig = { column: null, direction: 'asc' };
-            }
+            if (sc && currentHeaders.includes(sc)) sortConfig = { column: sc, direction: (sd === 'asc' || sd === 'desc') ? sd : 'asc' };
+            else sortConfig = { column: null, direction: 'asc' };
             const vis = localStorage.getItem(STORAGE_KEYS.COLUMN_VISIBILITY);
-            if (vis) {
-                const p = JSON.parse(vis);
-                for (const h of currentHeaders) columnVisibility[h] = p[h] !== undefined ? p[h] : true;
-            } else {
-                currentHeaders.forEach(h => columnVisibility[h] = true);
-            }
+            if (vis) { const p = JSON.parse(vis); for (const h of currentHeaders) columnVisibility[h] = p[h] !== undefined ? p[h] : true; }
+            else currentHeaders.forEach(h => columnVisibility[h] = true);
         } catch (_) { /* ignore */ }
     }
 
     function clearEmptyView(message) {
         tableBody.innerHTML = `<tr><td colspan="100" class="empty-placeholder">${escapeHtml(message)}</td></tr>`;
-        rawDataset = [];
-        filteredSortedData = [];
-        currentHeaders = [];
-        totalRowsElem.innerText = '0';
-        filteredCountSpan.innerText = '0';
+        rawDataset = []; filteredSortedData = []; currentHeaders = [];
+        totalRowsElem.innerText = '0'; filteredCountSpan.innerText = '0';
         excelContainer.style.display = 'none';
         filterPanelArea.style.display = 'none';
         columnManagerArea.style.display = 'none';
         updateLastUpdatedDisplay(null);
     }
 
-    // ================================================================
-    //  SAVE TO LOCAL STORAGE
-    // ================================================================
-    function saveMergedToLocalStorage(merged, fileName) {
-        const rows = merged.data.map(row => {
-            const o = {};
-            for (const h of merged.headers) {
-                const v = row[h];
-                o[h] = (v === undefined || v === null) ? '' : String(v);
-            }
-            return o;
-        });
+    /* ================================================================
+     *  SAVE DATASET → IndexedDB (handles large files)
+     * ================================================================ */
+    async function saveMergedDataset(merged, fileName) {
+        // Values should already be strings (parsers normalise them), but
+        // ensure a consistent shape for IndexedDB structured clone.
+        const rows = new Array(merged.data.length);
+        for (let i = 0; i < merged.data.length; i++) {
+            rows[i] = merged.data[i];
+            if ((i & 4095) === 0 && i > 0) await yieldToUI(0); // keep UI responsive
+        }
 
         const dataset = {
             metadata: {
-                completed: true,
                 timestamp: Date.now(),
                 headers: merged.headers.slice(),
                 originalHeaders: merged.headers.slice(),
@@ -643,35 +483,51 @@
             rows
         };
 
-        const json = JSON.stringify(dataset);
-        try {
-            localStorage.setItem(STORAGE_DATA_KEY, json);
-        } catch (e) {
-            if (e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''))) {
-                throw new Error('Dataset is too large for localStorage (~5–10 MB). Try a smaller file or use a different browser.');
-            }
-            throw e;
-        }
-        return { totalRows: rows.length, bytes: json.length };
+        await idbPut(IDB_KEY, dataset);
+
+        // Cleanup: if a legacy localStorage copy exists, remove it.
+        try { localStorage.removeItem(LEGACY_LS_KEY); } catch (_) {}
+
+        return { totalRows: rows.length };
     }
 
-    // ================================================================
-    //  LOAD DATASET FROM LOCAL STORAGE
-    // ================================================================
+    /* ================================================================
+     *  LOAD DATASET ← IndexedDB (fallback: legacy localStorage)
+     * ================================================================ */
     async function loadLatestData() {
         let loaded = false;
         await withSpinner((async () => {
             if (loadBtn) loadBtn.disabled = true;
 
-            const json = localStorage.getItem(STORAGE_DATA_KEY);
-            if (!json) {
+            let dataset = null;
+            try {
+                dataset = await idbGet(IDB_KEY);
+            } catch (e) {
+                console.warn('IndexedDB read failed:', e);
+            }
+
+            // Migrate from previous version's localStorage copy
+            if (!dataset) {
+                try {
+                    const legacy = localStorage.getItem(LEGACY_LS_KEY);
+                    if (legacy) {
+                        const parsed = JSON.parse(legacy);
+                        if (parsed && Array.isArray(parsed.rows) && parsed.rows.length) {
+                            dataset = parsed;
+                            try {
+                                await idbPut(IDB_KEY, parsed);
+                                localStorage.removeItem(LEGACY_LS_KEY);
+                                console.log('Migrated legacy localStorage dataset → IndexedDB');
+                            } catch (e) { /* non-fatal */ }
+                        }
+                    }
+                } catch (_) { /* ignore */ }
+            }
+
+            if (!dataset) {
                 clearEmptyView('📭 No data saved yet. Upload the files to get started.');
                 return;
             }
-
-            let dataset;
-            try { dataset = JSON.parse(json); }
-            catch (_) { throw new Error('Stored dataset is corrupted. Click "Delete All Data" and re-upload.'); }
 
             const rows = Array.isArray(dataset.rows) ? dataset.rows : [];
             if (!rows.length) throw new Error('Stored dataset is empty.');
@@ -704,18 +560,16 @@
                 console.error(err);
                 showStatus('Load error: ' + err.message, 'error');
             })
-            .finally(() => {
-                if (loadBtn) loadBtn.disabled = false;
-            });
+            .finally(() => { if (loadBtn) loadBtn.disabled = false; });
 
         return loaded;
     }
 
-    // ================================================================
-    //  MERGE TWO FILES (Main Product + Branch Stock, joined by SKU)
-    // ================================================================
+    /* ================================================================
+     *  MERGE (memory-efficient — mutates main rows in place)
+     * ================================================================ */
     function findSkuColumn(headers) {
-        for (const n of ['sku', 'stock code', 'stockcode', 'item code', 'itemcode', 'product code']) {
+        for (const n of ['sku','stock code','stockcode','item code','itemcode','product code']) {
             const f = headers.find(x => String(x).trim().toLowerCase() === n);
             if (f) return f;
         }
@@ -725,53 +579,72 @@
         return headers.find(x => String(x).trim() === code) || null;
     }
 
-    function mergeDatasets(main, branch) {
-        if (!main.headers.length) throw new Error('Main file has no headers.');
+    /**
+     * Merges the branch stock into the main product rows by SKU.
+     * NOTE: mutates `main.data` in place to avoid a full copy of every row
+     * (which is the main memory bottleneck for large datasets).
+     */
+    async function mergeDatasets(main, branch, onProgress) {
+        if (!main.headers.length)   throw new Error('Main file has no headers.');
         if (!branch.headers.length) throw new Error('Branch file has no headers.');
         const ns = v => String(v === null || v === undefined ? '' : v).trim().replace(/\.0+$/, '');
-        const mk = findSkuColumn(main.headers), bk = findSkuColumn(branch.headers);
+        const mk = findSkuColumn(main.headers);
+        const bk = findSkuColumn(branch.headers);
         if (!mk) throw new Error('Main file has no SKU column (SKU / STOCK CODE / ITEM CODE).');
         if (!bk) throw new Error('Branch file has no SKU column (SKU / STOCK CODE / ITEM CODE).');
-        const bcols = BRANCH_CODES.filter(bc => findBranchColumn(branch.headers, bc) !== null);
+
+        // Resolve the branch column names once (was being called inside the loop).
+        const bcolMap = {};
+        for (const code of BRANCH_CODES) {
+            const c = findBranchColumn(branch.headers, code);
+            if (c) bcolMap[code] = c;
+        }
+        const bcols = Object.keys(bcolMap);
         if (!bcols.length) throw new Error('Branch file has none of: ' + BRANCH_CODES.join(', '));
 
-        const lookup = {};
+        // Build the SKU → {branchCol: value} lookup table.
+        const lookup = Object.create(null);
         for (const row of branch.data) {
             const sku = ns(row[bk]);
             if (!sku) continue;
             const e = {};
-            for (const bc of bcols) {
-                const c = findBranchColumn(branch.headers, bc);
-                e[bc] = row[c] !== undefined ? row[c] : '';
-            }
+            for (const bc of bcols) e[bc] = row[bcolMap[bc]] !== undefined ? row[bcolMap[bc]] : '';
             lookup[sku] = e;
         }
 
-        const mh = main.headers.slice();
-        const append = bcols.filter(bc => !mh.some(h => String(h).trim() === bc));
-        const out = [...mh, ...append];
+        // Append missing branch columns to the header list.
+        const append = bcols.filter(bc => !main.headers.some(h => String(h).trim() === bc));
+        const outHeaders = [...main.headers, ...append];
+
+        // Walk main rows and add branch values IN PLACE.
         let matched = 0;
-        const data = main.data.map(row => {
+        const total = main.data.length;
+        for (let i = 0; i < total; i++) {
+            const row = main.data[i];
             const bv = lookup[ns(row[mk])];
             if (bv) matched++;
-            const o = { ...row };
             for (const bc of bcols) {
-                if (Object.prototype.hasOwnProperty.call(row, bc) || append.includes(bc)) {
-                    o[bc] = bv && bv[bc] !== undefined ? bv[bc] : (row[bc] !== undefined ? row[bc] : '');
-                }
+                const cur = row[bc];
+                const next = (bv && bv[bc] !== undefined) ? bv[bc] : (cur !== undefined ? cur : '');
+                row[bc] = next;
             }
-            return o;
-        });
+            if ((i & 4095) === 0 && i > 0) {
+                if (onProgress) onProgress(i, total);
+                await yieldToUI(0);
+            }
+        }
+
         return {
-            headers: out, data,
-            stats: { totalMain: main.data.length, totalBranch: branch.data.length, matched, branchCols: bcols }
+            headers: outHeaders,
+            data: main.data,           // same array, rows mutated in place
+            stats: { totalMain: total, totalBranch: branch.data.length, matched, branchCols: bcols }
         };
     }
 
-    // ================================================================
-    //  FILE PARSING (PAPAPARSE FOR CSV / SHEETJS FOR EXCEL)
-    // ================================================================
-    async function parseFileToObjects(file) {
+    /* ================================================================
+     *  FILE PARSING
+     * ================================================================ */
+    async function parseFileToObjects(file, onProgress) {
         const fileName = file.name.toLowerCase();
 
         if (fileName.endsWith('.csv')) {
@@ -779,6 +652,7 @@
                 const results = [];
                 let headers = [];
                 let isFirstRow = true;
+                let lastYield = Date.now();
 
                 Papa.parse(file, {
                     step: function (row) {
@@ -795,6 +669,14 @@
                             obj[h] = data[idx] !== undefined ? String(data[idx]).trim() : '';
                         });
                         results.push(obj);
+
+                        // Yield to UI briefly so progress can update during large CSV parses.
+                        if (Date.now() - lastYield > 200) {
+                            lastYield = Date.now();
+                            // Papa.parse "step" is synchronous — we can't await here.
+                            // But we can at least nudge the progress via setTimeout.
+                            if (onProgress) onProgress(results.length);
+                        }
                     },
                     complete: function () {
                         resolve({ headers: headers.filter(Boolean), data: results });
@@ -807,23 +689,46 @@
             });
         }
 
+        // ----- Excel (SheetJS) -----
         const ab = await file.arrayBuffer();
-        const workbook = XLSX.read(ab);
+        if (onProgress) onProgress(0); // signal "parsing started"
+
+        // Faster/leaner read: no styles, no dates, no number formats.
+        const workbook = XLSX.read(ab, {
+            type: 'array',
+            cellStyles: false,
+            cellDates: false,
+            cellNF: false,
+            cellText: false
+        });
         if (!workbook.SheetNames.length) throw new Error(file.name + ' has no sheets.');
         const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
         const jsonData = XLSX.utils.sheet_to_json(sheet, { defval: '' });
         const headers = Object.keys(jsonData[0] || {});
-        const data = jsonData.map(row => {
+
+        // Convert to objects with String-normalised values (yield periodically).
+        const data = new Array(jsonData.length);
+        for (let i = 0; i < jsonData.length; i++) {
+            const src = jsonData[i];
             const obj = {};
-            headers.forEach(h => obj[h] = row[h] !== undefined ? String(row[h]) : '');
-            return obj;
-        });
+            for (let j = 0; j < headers.length; j++) {
+                const h = headers[j];
+                const v = src[h];
+                obj[h] = v === undefined || v === null ? '' : String(v);
+            }
+            data[i] = obj;
+            if ((i & 8191) === 0 && i > 0) {
+                if (onProgress) onProgress(i);
+                await yieldToUI(0);
+            }
+        }
         return { headers, data };
     }
 
-    // ================================================================
-    //  FILTER & SORT ENGINE
-    // ================================================================
+    /* ================================================================
+     *  FILTER & SORT ENGINE
+     * ================================================================ */
     function isHintMatch(cellValue, searchRaw) {
         if (!searchRaw || searchRaw.trim() === '') return true;
         const cellStr = String(cellValue).toLowerCase().trim();
@@ -842,14 +747,11 @@
             if (filteredCountSpan) filteredCountSpan.textContent = '0';
             return [];
         }
-
-        let result = [...rawDataset];
-
+        let result = rawDataset.slice();
         for (const col of currentHeaders) {
             const searchText = columnSearchTexts[col] || '';
             const selectedSet = columnSelectedValues[col];
             if (searchText === '' && (!selectedSet || selectedSet.size === 0)) continue;
-
             result = result.filter(row => {
                 const cellVal = row[col] !== undefined && row[col] !== null ? String(row[col]) : '';
                 if (searchText !== '' && !isHintMatch(cellVal, searchText)) return false;
@@ -857,15 +759,12 @@
                 return true;
             });
         }
-
         if (sortConfig.column && currentHeaders.includes(sortConfig.column)) {
-            const col = sortConfig.column;
-            const dir = sortConfig.direction;
+            const col = sortConfig.column, dir = sortConfig.direction;
             result.sort((a, b) => {
                 const valA = a[col] !== undefined ? String(a[col]) : '';
                 const valB = b[col] !== undefined ? String(b[col]) : '';
-                const numA = parseFloat(valA);
-                const numB = parseFloat(valB);
+                const numA = parseFloat(valA), numB = parseFloat(valB);
                 const isNumA = !isNaN(numA) && isFinite(valA) && valA.trim() !== '';
                 const isNumB = !isNaN(numB) && isFinite(valB) && valB.trim() !== '';
                 if (isNumA && isNumB) return dir === 'asc' ? numA - numB : numB - numA;
@@ -873,7 +772,6 @@
                 return dir === 'asc' ? comp : -comp;
             });
         }
-
         filteredSortedData = result;
         if (filteredCountSpan) filteredCountSpan.textContent = filteredSortedData.length.toLocaleString();
         return filteredSortedData;
@@ -889,21 +787,18 @@
         if (currentHeaders.length) renderColumnManager();
     }
 
-    // ================================================================
-    //  RENDER TABLE
-    // ================================================================
+    /* ================================================================
+     *  RENDER TABLE
+     * ================================================================ */
     function renderTable() {
         if (!filteredSortedData.length) {
-            tableBody.innerHTML =
-                `<tr><td colspan="100" class="empty-placeholder">📭 No matching records. Adjust column filters.</td></tr>`;
+            tableBody.innerHTML = `<tr><td colspan="100" class="empty-placeholder">📭 No matching records. Adjust column filters.</td></tr>`;
             document.getElementById('pagination').style.display = 'none';
             return;
         }
-
         const start = (currentPage - 1) * ROWS_PER_PAGE;
-        const end = Math.min(start + ROWS_PER_PAGE, filteredSortedData.length);
+        const end   = Math.min(start + ROWS_PER_PAGE, filteredSortedData.length);
         const pageRows = filteredSortedData.slice(start, end);
-
         const visibleHeaders = currentHeaders.filter(col => columnVisibility[col] !== false);
         if (visibleHeaders.length === 0) {
             tableBody.innerHTML = `<tr><td class="empty-placeholder">⚠️ All columns hidden. Use the column manager.</td></tr>`;
@@ -916,8 +811,7 @@
             const indicator = sortConfig.column === h
                 ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼')
                 : ' ↕️';
-            theadHtml +=
-                `<th data-sort-col="${escapeHtml(h)}"><span class="th-sort">${escapeHtml(h)}<span class="sort-arrow">${indicator}</span></span></th>`;
+            theadHtml += `<th data-sort-col="${escapeHtml(h)}"><span class="th-sort">${escapeHtml(h)}<span class="sort-arrow">${indicator}</span></span></th>`;
         }
         theadHtml += '</tr>';
         tableHeader.innerHTML = theadHtml;
@@ -945,9 +839,8 @@
 
         const totalPages = Math.ceil(filteredSortedData.length / ROWS_PER_PAGE);
         const paginationDiv = document.getElementById('pagination');
-        if (totalPages <= 1) {
-            paginationDiv.style.display = 'none';
-        } else {
+        if (totalPages <= 1) paginationDiv.style.display = 'none';
+        else {
             paginationDiv.style.display = 'flex';
             pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
             prevPageBtn.disabled = (currentPage === 1);
@@ -955,20 +848,25 @@
         }
     }
 
-    // ================================================================
-    //  FILTER CARDS
-    // ================================================================
+    /* ================================================================
+     *  FILTER CARDS
+     * ================================================================ */
     function rebuildFilterCards() {
         if (!currentHeaders.length) return;
         dynamicFilterCards.innerHTML = '';
 
+        // Precompute unique values once per column, in one pass over the data.
+        const uniquesByCol = {};
+        for (const col of currentHeaders) uniquesByCol[col] = new Set();
+        for (const row of rawDataset) {
+            for (const col of currentHeaders) {
+                const v = row[col] !== undefined && row[col] !== null ? String(row[col]) : '(blank)';
+                uniquesByCol[col].add(v);
+            }
+        }
+
         for (const col of currentHeaders) {
             const currentText = columnSearchTexts[col] || '';
-            const uniqueSet = new Set();
-            for (const row of rawDataset) {
-                const v = row[col] !== undefined && row[col] !== null ? String(row[col]) : '(blank)';
-                uniqueSet.add(v);
-            }
             const selectedCount = columnSelectedValues[col]?.size || 0;
 
             const card = document.createElement('div');
@@ -978,15 +876,13 @@
                 <label title="${escapeHtml(col)}">${escapeHtml(col.length > 20 ? col.slice(0, 18) + '..' : col)}</label>
                 <input type="text" class="filter-text-input" data-col="${escapeHtml(col)}" value="${escapeHtml(currentText)}" />
                 <div class="filter-stats">
-                    <span>📋 ${uniqueSet.size} unique</span>
+                    <span>📋 ${uniquesByCol[col].size} unique</span>
                     <span class="multi-select-trigger" data-col="${escapeHtml(col)}" style="cursor:pointer;color:#2c6e9e;font-weight:500;">
                         🎯 ${selectedCount > 0 ? `${selectedCount} selected` : 'Select values'}
                     </span>
-                </div>
-            `;
+                </div>`;
             dynamicFilterCards.appendChild(card);
         }
-
         attachFilterEvents();
         updateFilterContainerHighlight();
     }
@@ -1005,7 +901,6 @@
     function handleFilterInput(e) {
         const col = e.target.getAttribute('data-col');
         columnSearchTexts[col] = e.target.value;
-
         clearTimeout(filterInputTimer);
         filterInputTimer = setTimeout(() => {
             applyFiltersAndSort();
@@ -1032,11 +927,8 @@
 
     function openDesktopDropdown(e, col, sorted, curSet) {
         if (activeDropdown) { activeDropdown.remove(); activeDropdown = null; }
-
         const dropdown = document.createElement('div');
-        dropdown.style.cssText =
-            'position:fixed;background:white;border:1px solid #ccc;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,0.2);min-width:240px;z-index:1000;padding:12px;';
-
+        dropdown.style.cssText = 'position:fixed;background:white;border:1px solid #ccc;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,0.2);min-width:240px;z-index:1000;padding:12px;';
         dropdown.innerHTML = `
             <div style="font-weight:600;margin-bottom:8px;">Filter ${escapeHtml(col)}</div>
             <input type="text" id="dropdownSearch" placeholder="Search values..." style="width:100%;padding:8px;border-radius:30px;border:1px solid #ccc;margin-bottom:8px;" />
@@ -1044,13 +936,10 @@
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
                 <button id="dropdownOk" style="padding:4px 14px;">OK</button>
                 <button id="dropdownClear" style="padding:4px 14px;background:#6c7a89;">Clear</button>
-            </div>
-        `;
+            </div>`;
         document.body.appendChild(dropdown);
-
         const rect = e.target.getBoundingClientRect();
-        let left = rect.left - 60;
-        let top = rect.bottom + 4;
+        let left = rect.left - 60, top = rect.bottom + 4;
         const dRect = dropdown.getBoundingClientRect();
         if (left + dRect.width > window.innerWidth) left = window.innerWidth - dRect.width - 10;
         if (top + dRect.height > window.innerHeight) top = window.innerHeight - dRect.height - 10;
@@ -1061,7 +950,6 @@
 
         const listDiv = dropdown.querySelector('#dropdownList');
         const searchInput = dropdown.querySelector('#dropdownSearch');
-
         function renderList(filter = '') {
             const filtered = sorted.filter(v => filter === '' || v.toLowerCase().includes(filter.toLowerCase()));
             listDiv.innerHTML = '';
@@ -1069,42 +957,30 @@
                 const isChecked = curSet.has(val);
                 const item = document.createElement('div');
                 item.style.cssText = 'display:flex;align-items:center;gap:8px;padding:5px 0;';
-                item.innerHTML =
-                    `<input type="checkbox" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} /> <span style="font-size:12px;">${escapeHtml(val.length > 50 ? val.slice(0, 47) + '...' : val)}</span>`;
+                item.innerHTML = `<input type="checkbox" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} /> <span style="font-size:12px;">${escapeHtml(val.length > 50 ? val.slice(0, 47) + '...' : val)}</span>`;
                 listDiv.appendChild(item);
             }
         }
         renderList();
         searchInput.addEventListener('input', (e2) => renderList(e2.target.value));
-
         dropdown.querySelector('#dropdownOk').addEventListener('click', () => {
             const newSet = new Set();
             dropdown.querySelectorAll('#dropdownList input:checked').forEach(cb => newSet.add(cb.value));
             if (newSet.size) columnSelectedValues[col] = newSet;
             else delete columnSelectedValues[col];
-            persistAndRefreshUI();
-            rebuildFilterCards();
-            dropdown.remove();
-            activeDropdown = null;
+            persistAndRefreshUI(); rebuildFilterCards(); dropdown.remove(); activeDropdown = null;
         });
-
         dropdown.querySelector('#dropdownClear').addEventListener('click', () => {
             delete columnSelectedValues[col];
-            persistAndRefreshUI();
-            rebuildFilterCards();
-            dropdown.remove();
-            activeDropdown = null;
+            persistAndRefreshUI(); rebuildFilterCards(); dropdown.remove(); activeDropdown = null;
         });
-
         activeDropdown = dropdown;
     }
 
     function openMobileFilterModal(col, sorted, curSet) {
         if (activeDropdown) { activeDropdown.remove(); activeDropdown = null; }
-
         const overlay = document.createElement('div');
         overlay.className = 'mobile-filter-modal-overlay';
-
         const card = document.createElement('div');
         card.className = 'mobile-filter-modal-card';
         card.innerHTML = `
@@ -1114,15 +990,12 @@
             <div class="mobile-filter-buttons">
                 <button id="mobileFilterOkBtn" style="background:#2c6e9e;">Apply</button>
                 <button id="mobileFilterClearBtn" style="background:#6c7a89;">Clear</button>
-            </div>
-        `;
+            </div>`;
         overlay.appendChild(card);
         document.body.appendChild(overlay);
-
         const listContainer = card.querySelector('#mobileFilterList');
         const searchInput = card.querySelector('#mobileFilterSearch');
         const currentChecked = new Set(curSet);
-
         function renderList(filter = '') {
             const filtered = sorted.filter(v => filter === '' || v.toLowerCase().includes(filter.toLowerCase()));
             listContainer.innerHTML = '';
@@ -1130,40 +1003,31 @@
                 const isChecked = currentChecked.has(val);
                 const item = document.createElement('div');
                 item.className = 'mobile-filter-item';
-                item.innerHTML =
-                    `<input type="checkbox" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} /> <span>${escapeHtml(val.length > 60 ? val.slice(0, 57) + '...' : val)}</span>`;
+                item.innerHTML = `<input type="checkbox" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} /> <span>${escapeHtml(val.length > 60 ? val.slice(0, 57) + '...' : val)}</span>`;
                 listContainer.appendChild(item);
             }
         }
         renderList();
         searchInput.addEventListener('input', (e2) => renderList(e2.target.value));
-
         const closeModal = () => { overlay.remove(); activeDropdown = null; };
-
         card.querySelector('#mobileFilterOkBtn').addEventListener('click', () => {
             const newSet = new Set();
             listContainer.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => newSet.add(cb.value));
             if (newSet.size) columnSelectedValues[col] = newSet;
             else delete columnSelectedValues[col];
-            persistAndRefreshUI();
-            rebuildFilterCards();
-            closeModal();
+            persistAndRefreshUI(); rebuildFilterCards(); closeModal();
         });
-
         card.querySelector('#mobileFilterClearBtn').addEventListener('click', () => {
             delete columnSelectedValues[col];
-            persistAndRefreshUI();
-            rebuildFilterCards();
-            closeModal();
+            persistAndRefreshUI(); rebuildFilterCards(); closeModal();
         });
-
         overlay.addEventListener('click', (e2) => { if (e2.target === overlay) closeModal(); });
         activeDropdown = overlay;
     }
 
-    // ================================================================
-    //  FILTER CHIPS & HIGHLIGHT
-    // ================================================================
+    /* ================================================================
+     *  FILTER CHIPS & HIGHLIGHT
+     * ================================================================ */
     function updateFilterChipsDisplay() {
         const active = [];
         for (const col of currentHeaders) {
@@ -1176,60 +1040,45 @@
                 active.push({ col, label: desc.join(' + ') });
             }
         }
-
         if (active.length === 0) {
             activeFilterChips.innerHTML = '<span style="font-size:12px;">✨ No active filters</span>';
         } else {
             let html = '<span style="font-size:12px;">🔍 Active filters:</span>';
             for (const f of active) {
-                html += `
-                    <div class="filter-chip">
-                        ${escapeHtml(f.col)}: ${escapeHtml(f.label)}
-                        <button class="clear-chip" data-col="${escapeHtml(f.col)}">✖</button>
-                    </div>
-                `;
+                html += `<div class="filter-chip">${escapeHtml(f.col)}: ${escapeHtml(f.label)}<button class="clear-chip" data-col="${escapeHtml(f.col)}">✖</button></div>`;
             }
             activeFilterChips.innerHTML = html;
-
             document.querySelectorAll('.clear-chip').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const col = btn.getAttribute('data-col');
                     delete columnSearchTexts[col];
                     delete columnSelectedValues[col];
-                    persistAndRefreshUI();
-                    rebuildFilterCards();
+                    persistAndRefreshUI(); rebuildFilterCards();
                 });
             });
         }
-
         updateFilterContainerHighlight();
     }
 
     function updateFilterContainerHighlight() {
         if (mainFilterContainer) {
             const anyActive = Object.keys(columnSearchTexts).some(k => columnSearchTexts[k]?.trim()) ||
-                Object.keys(columnSelectedValues).some(k => columnSelectedValues[k]?.size);
-            if (anyActive) mainFilterContainer.classList.add('has-active-filters');
-            else mainFilterContainer.classList.remove('has-active-filters');
+                              Object.keys(columnSelectedValues).some(k => columnSelectedValues[k]?.size);
+            mainFilterContainer.classList.toggle('has-active-filters', !!anyActive);
         }
-
         document.querySelectorAll('.filter-card').forEach(card => {
             const col = card.getAttribute('data-col');
-            if (col && (columnSearchTexts[col]?.trim() || columnSelectedValues[col]?.size)) {
-                card.classList.add('has-column-filter');
-            } else {
-                card.classList.remove('has-column-filter');
-            }
+            const on = col && (columnSearchTexts[col]?.trim() || columnSelectedValues[col]?.size);
+            card.classList.toggle('has-column-filter', !!on);
         });
     }
 
-    // ================================================================
-    //  COLUMN MANAGER
-    // ================================================================
+    /* ================================================================
+     *  COLUMN MANAGER
+     * ================================================================ */
     function renderColumnManager() {
         if (!currentHeaders.length) return;
         columnToggleGroup.innerHTML = '';
-
         for (const col of currentHeaders) {
             const isVisible = columnVisibility[col] !== false;
             const btn = document.createElement('button');
@@ -1243,57 +1092,56 @@
             columnToggleGroup.appendChild(btn);
         }
     }
-
     function resetColumnVisibility() {
         currentHeaders.forEach(col => columnVisibility[col] = true);
         persistAndRefreshUI();
         showStatus('All columns visible', 'success');
     }
 
-    // ================================================================
-    //  EVENT BINDINGS
-    // ================================================================
+    /* ================================================================
+     *  EVENT BINDINGS
+     * ================================================================ */
     const fileInfoText = f => f ? `📄 ${f.name} · ${(f.size / 1024).toFixed(1)} KB` : '';
     mainFileInput.addEventListener('change', e => { mainFileInfo.textContent = fileInfoText(e.target.files[0]); });
     branchFileInput.addEventListener('change', e => { branchFileInfo.textContent = fileInfoText(e.target.files[0]); });
 
-    // Upload two files -> merge -> save to localStorage -> reload
+    // ----- Upload, merge & save -----
     uploadBtn.addEventListener('click', async () => {
         const mainFile = mainFileInput.files[0];
         const branchFile = branchFileInput.files[0];
-        if (!mainFile) {
-            showStatus('Please select the Main Product file', 'error');
-            return;
-        }
+        if (!mainFile) { showStatus('Please select the Main Product file', 'error'); return; }
 
         uploadBtn.disabled = true;
         progressContainer.style.display = 'block';
         progressFill.style.width = '0%';
         progressFill.textContent = '0%';
+        const t0 = Date.now();
 
         try {
-            // STEP 1 — read files
-            batchInfo.textContent = '1/4 Reading the uploaded files...';
-            progressFill.style.width = '10%';
-            progressFill.textContent = '10%';
-
-            const main = await parseFileToObjects(mainFile);
+            // STEP 1 — read main file
+            setProgress(5, '1/4 Reading main file…');
+            const main = await parseFileToObjects(mainFile, n => {
+                if (n > 0) batchInfo.textContent = `1/4 Reading main file… ${n.toLocaleString()} rows`;
+            });
             if (!main.data.length) throw new Error('Main file has no data rows.');
 
+            // STEP 2 — read branch (optional)
             let branch = null;
             if (branchFile) {
-                branch = await parseFileToObjects(branchFile);
+                setProgress(25, '2/4 Reading branch file…');
+                branch = await parseFileToObjects(branchFile, n => {
+                    if (n > 0) batchInfo.textContent = `2/4 Reading branch file… ${n.toLocaleString()} rows`;
+                });
                 if (!branch.data.length) throw new Error('Branch file has no data rows.');
             }
 
-            // STEP 2 — merge
-            batchInfo.textContent = '2/4 Merging the two files...';
-            progressFill.style.width = '40%';
-            progressFill.textContent = '40%';
-
+            // STEP 3 — merge
+            setProgress(45, '3/4 Merging files by SKU…');
             let merged;
             if (branch) {
-                merged = mergeDatasets(main, branch);
+                merged = await mergeDatasets(main, branch, (done, total) => {
+                    batchInfo.textContent = `3/4 Merging… ${done.toLocaleString()}/${total.toLocaleString()} rows`;
+                });
             } else {
                 merged = {
                     headers: main.headers.slice(),
@@ -1306,35 +1154,34 @@
                 ? `${merged.data.length.toLocaleString()} rows · ${merged.headers.length} columns`
                 : `${merged.data.length.toLocaleString()} rows · ${merged.headers.length} columns · matched ${merged.stats.matched}/${merged.stats.totalMain} SKUs`;
 
-            // STEP 3 — save to localStorage
-            batchInfo.textContent = '3/4 Saving to local storage...';
-            progressFill.style.width = '70%';
-            progressFill.textContent = '70%';
+            // STEP 4 — save to IndexedDB
+            setProgress(70, '4/4 Saving to IndexedDB…');
+            await new Promise(r => setTimeout(r, 30));
+            const saved = await saveMergedDataset(merged, fileName);
 
-            const startTime = Date.now();
-            const stats = saveMergedToLocalStorage(merged, fileName);
-            const elapsed = Math.max((Date.now() - startTime) / 1000, 0.001);
-            uploadSpeedElem.textContent = Math.round(merged.data.length / elapsed).toLocaleString();
+            const elapsed = Math.max((Date.now() - t0) / 1000, 0.001);
+            uploadSpeedElem.textContent = Math.round(saved.totalRows / elapsed).toLocaleString();
             batchProgressElem.textContent = '1/1';
 
-            // STEP 4 — reload from localStorage
-            batchInfo.textContent = '4/4 Loading the saved data back...';
-            progressFill.style.width = '90%';
-            progressFill.textContent = '90%';
-
+            // STEP 5 — reload to confirm
+            setProgress(90, 'Reloading to verify…');
             const ok = await loadLatestData();
-            if (!ok) throw new Error('Saved, but loading it back failed. Click "Refresh from Local Storage".');
+            if (!ok) throw new Error('Saved, but loading it back failed. Click "Refresh from IndexedDB".');
             if (rawDataset.length !== merged.data.length) {
                 throw new Error(`Saved ${merged.data.length} rows but loaded ${rawDataset.length}. Please try again.`);
             }
+            setProgress(100, 'Done.');
 
-            progressFill.style.width = '100%';
-            progressFill.textContent = '100%';
+            // Show storage used, if supported.
+            let storageNote = '';
+            try {
+                if (navigator.storage && navigator.storage.estimate) {
+                    const est = await navigator.storage.estimate();
+                    if (est.usage) storageNote = ` · ~${(est.usage / 1024 / 1024).toFixed(1)} MB used`;
+                }
+            } catch (_) {}
 
-            showStatus(
-                `✅ Saved to local storage and loaded (${mergeMsg} · ${(stats.bytes / 1024).toFixed(1)} KB).`,
-                'success', true
-            );
+            showStatus(`✅ Saved to IndexedDB and loaded (${mergeMsg}${storageNote}).`, 'success', true);
         } catch (err) {
             console.error(err);
             showStatus('❌ ' + err.message, 'error', true);
@@ -1351,13 +1198,12 @@
         }
     });
 
-    // Delete saved dataset from localStorage
+    // ----- Delete -----
     deleteBtn.addEventListener('click', async () => {
-        if (!confirm('Delete the saved dataset from local storage?\n\nThis cannot be undone.')) return;
-
+        if (!confirm('Delete the saved dataset from IndexedDB?\n\nThis cannot be undone.')) return;
         await withSpinner((async () => {
-            localStorage.removeItem(STORAGE_DATA_KEY);
-            await new Promise(r => setTimeout(r, 50));
+            try { await idbDelete(IDB_KEY); } catch (e) { console.warn(e); }
+            try { localStorage.removeItem(LEGACY_LS_KEY); } catch (_) {}
         })(), 'Deleting...');
 
         currentMetadata = null;
@@ -1371,22 +1217,18 @@
         localStorage.removeItem(STORAGE_KEYS.COLUMN_VISIBILITY);
     });
 
-    // ----- Export to Excel (.xlsx download) -----
+    // ----- Export -----
     async function exportToExcel(filteredOnly) {
         const rows = filteredOnly ? filteredSortedData : rawDataset;
         if (!rawDataset.length || !currentHeaders.length) {
             showStatus('No data to export. Load or upload a dataset first.', 'error');
             return;
         }
-        if (!rows.length) {
-            showStatus('No rows match the current filters, nothing to export.', 'error');
-            return;
-        }
+        if (!rows.length) { showStatus('No rows match the current filters, nothing to export.', 'error'); return; }
         if (typeof XLSX === 'undefined') {
             showStatus('Excel library failed to load. Check your internet connection and reload the page.', 'error');
             return;
         }
-
         showGlobalSpinner('Preparing Excel file...');
         await new Promise(r => setTimeout(r, 50));
         try {
@@ -1394,7 +1236,6 @@
                 && currentMetadata.originalHeaders.length === currentHeaders.length
                 ? currentMetadata.originalHeaders
                 : currentHeaders;
-
             const aoa = [orig.map(h => String(h))];
             for (const row of rows) {
                 aoa.push(currentHeaders.map(h => {
@@ -1402,7 +1243,6 @@
                     return v === undefined || v === null ? '' : v;
                 }));
             }
-
             const ws = XLSX.utils.aoa_to_sheet(aoa);
             ws['!cols'] = orig.map(h => ({ wch: Math.min(Math.max(String(h).length + 2, 10), 40) }));
             const wb = XLSX.utils.book_new();
@@ -1432,37 +1272,30 @@
     // Apply / Reset filters
     applyAllFiltersBtn?.addEventListener('click', () => persistAndRefreshUI());
     resetAllFiltersBtn?.addEventListener('click', () => {
-        columnSearchTexts = {};
-        columnSelectedValues = {};
+        columnSearchTexts = {}; columnSelectedValues = {};
         sortConfig = { column: null, direction: 'asc' };
         persistAndRefreshUI();
         rebuildFilterCards();
         showStatus('All filters reset', 'info');
     });
 
-    // Reset column visibility
     resetColumnVisibilityBtn?.addEventListener('click', resetColumnVisibility);
 
     // Pagination
-    prevPageBtn?.addEventListener('click', () => {
-        if (currentPage > 1) { currentPage--; renderTable(); }
-    });
+    prevPageBtn?.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
     nextPageBtn?.addEventListener('click', () => {
         const total = Math.ceil(filteredSortedData.length / ROWS_PER_PAGE);
         if (currentPage < total) { currentPage++; renderTable(); }
     });
 
-    // ================================================================
-    //  INITIALIZATION — auto-load on page open
-    // ================================================================
+    /* ================================================================
+     *  INIT
+     * ================================================================ */
     (function initOnLoad() {
-        // Clean up any stale session keys left over from the previous
-        // (login-based) version of this page.
         try {
             localStorage.removeItem('csv_user_session');
             localStorage.removeItem('csv_admin_session');
-        } catch (_) { /* ignore */ }
-
+        } catch (_) {}
         loadLatestData();
     })();
 </script>
